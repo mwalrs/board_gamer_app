@@ -3,14 +3,14 @@ class GameProposal {
   final String name;
   final String suggestedBy;
   final List<String> voterIds;
-  final DateTime createdAt;
+  //final DateTime createdAt; no Need
 
   const GameProposal({
     required this.id,
     required this.name,
     required this.suggestedBy,
     required this.voterIds,
-    required this.createdAt,
+    //required this.createdAt, no Need
   });
 }
 
