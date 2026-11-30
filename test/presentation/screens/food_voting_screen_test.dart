@@ -23,6 +23,8 @@ void main() {
   testWidgets(
     'FoodVotingScreen displays reminder banner, cuisines with example dishes and enables save on selection',
     (WidgetTester tester) async {
+      final futureEventDateTime = DateTime.now().add(const Duration(hours: 5));
+
       when(() => mockSubmitVoteUseCase.execute(
             eventId: any(named: 'eventId'),
             userId: any(named: 'userId'),
@@ -41,7 +43,7 @@ void main() {
                     builder: (_) => FoodVotingScreen(
                       eventId: 'event_1',
                       currentUserId: 'user_id',
-                      eventDateTime: DateTime(2026, 11, 30, 19, 0),
+                      eventDateTime: futureEventDateTime,
                       hostName: 'Nutzer1',
                       deadlineText: '17:00 Uhr',
                       submitVoteUseCase: mockSubmitVoteUseCase,
@@ -85,7 +87,7 @@ void main() {
             eventId: 'event_1',
             userId: 'user_id',
             cuisine: Cuisine.italian,
-            eventDateTime: DateTime(2026, 11, 30, 19, 0),
+            eventDateTime: futureEventDateTime,
           )).called(1);
       expect(find.text('Stimme für „Italienisch“ gespeichert.'), findsOneWidget);
     },
@@ -93,6 +95,8 @@ void main() {
 
   testWidgets('FoodVotingScreen shows error SnackBar on VotingDeadlineExpiredException',
       (WidgetTester tester) async {
+    final futureEventDateTime = DateTime.now().add(const Duration(hours: 5));
+
     when(() => mockSubmitVoteUseCase.execute(
           eventId: any(named: 'eventId'),
           userId: any(named: 'userId'),
@@ -105,7 +109,7 @@ void main() {
         home: FoodVotingScreen(
           eventId: 'event_1',
           currentUserId: 'user_id',
-          eventDateTime: DateTime(2026, 11, 30, 19, 0),
+          eventDateTime: futureEventDateTime,
           submitVoteUseCase: mockSubmitVoteUseCase,
         ),
       ),
