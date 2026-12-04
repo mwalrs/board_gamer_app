@@ -17,6 +17,10 @@ void main() {
   testWidgets(
     'supports 0 to max 5 items dynamically and disables add button at 5 items',
         (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
       // ARRANGE: Starts with 0 artikels
       await tester.pumpWidget(
         MaterialApp(
@@ -61,6 +65,10 @@ void main() {
   testWidgets(
     'calculates live total price dynamically and saves valid FoodOrder',
         (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
       FoodOrder? savedOrder;
 
       // ARRANGE
