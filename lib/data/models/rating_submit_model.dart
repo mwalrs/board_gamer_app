@@ -18,9 +18,9 @@ class RatingSubmitModel extends RatingSubmit {
       id: id,
       eventId: data['eventId'] as String? ?? '',
       reviewerId: data['reviewerId'] as String? ?? '',
-      hostRating: (data['ratingHost'] as num?)?.toDouble() ?? 0.0,
-      foodRating: (data['ratingFood'] as num?)?.toDouble() ?? 0.0,
-      eveningRating: (data['ratingEvening'] as num?)?.toDouble() ?? 0.0,
+      hostRating: (data['hostRating'] as num?)?.toDouble() ?? 0.0,
+      foodRating: (data['foodRating'] as num?)?.toDouble() ?? 0.0,
+      eveningRating: (data['eveningRating'] as num?)?.toDouble() ?? 0.0,
     );
   }
 
@@ -29,9 +29,9 @@ class RatingSubmitModel extends RatingSubmit {
       'id': id,
       'eventId': eventId,
       'reviewerId': reviewerId,
-      'ratingHost': hostRating,
-      'ratingFood': foodRating,
-      'ratingEvening': eveningRating,
+      'hostRating': hostRating,
+      'foodRating': foodRating,
+      'eveningRating': eveningRating,
     };
   }
 }

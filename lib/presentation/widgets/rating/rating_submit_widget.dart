@@ -24,9 +24,9 @@ class RatingSubmitWidget extends StatefulWidget {
 }
 
 class _RatingSubmitWidgetState extends State<RatingSubmitWidget> {
-  double ratingHost = 0;
-  double ratingFood = 0;
-  double ratingEvening = 0;
+  double hostRating = 0;
+  double foodRating = 0;
+  double eveningRating = 0;
 
   bool _isSaving = false;
 
@@ -37,9 +37,9 @@ class _RatingSubmitWidgetState extends State<RatingSubmitWidget> {
       id: const Uuid().v4(),
       eventId: widget.eventId,
       reviewerId: widget.reviewerId,
-      hostRating: ratingHost,
-      foodRating: ratingFood,
-      eveningRating: ratingEvening,
+      hostRating: hostRating,
+      foodRating: foodRating,
+      eveningRating: eveningRating,
     );
 
     try {
@@ -94,25 +94,25 @@ class _RatingSubmitWidgetState extends State<RatingSubmitWidget> {
 
         _buildRatingCard(
           title: 'Gastgeber',
-          rating: ratingHost,
+          rating: hostRating,
           onRatingUpdate: (value) {
-            setState(() => ratingHost = value);
+            setState(() => hostRating = value);
           },
         ),
 
         _buildRatingCard(
           title: 'Essen',
-          rating: ratingFood,
+          rating: foodRating,
           onRatingUpdate: (value) {
-            setState(() => ratingFood = value);
+            setState(() => foodRating = value);
           },
         ),
 
         _buildRatingCard(
           title: 'Gesamtabend',
-          rating: ratingEvening,
+          rating: eveningRating,
           onRatingUpdate: (value) {
-            setState(() => ratingEvening = value);
+            setState(() => eveningRating = value);
           },
         ),
 

@@ -19,9 +19,9 @@ void main() {
         'id': 'rating-123',
         'eventId': 'event-123',
         'reviewerId': 'user-123',
-        'ratingHost': 4.0,
-        'ratingFood': 5.0,
-        'ratingEvening': 3.5,
+        'hostRating': 4.0,
+        'foodRating': 5.0,
+        'eveningRating': 3.5,
       });
     });
 
@@ -29,9 +29,9 @@ void main() {
       final model = RatingSubmitModel.fromFirestore({
         'eventId': 'event-123',
         'reviewerId': 'user-123',
-        'ratingHost': 4,
-        'ratingFood': 5,
-        'ratingEvening': 3.5,
+        'hostRating': 4,
+        'foodRating': 5,
+        'eveningRating': 3.5,
       }, 'rating-123');
 
       expect(model.id, 'rating-123');
