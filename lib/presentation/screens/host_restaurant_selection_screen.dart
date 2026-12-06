@@ -1,3 +1,4 @@
+import 'package:board_gamer_app/themes/text_theme.dart';
 import 'package:flutter/material.dart';
 import '../../domain/entities/food_voting_result.dart';
 import '../../domain/entities/restaurant.dart';
@@ -167,9 +168,7 @@ class _HostRestaurantSelectionScreenState
                               Expanded(
                                 child: Text(
                                   'Bereits hinterlegt: Du kannst Name und Link jederzeit nachträglich anpassen, bis die Bestellung abgeschlossen ist.',
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: BoardGameColors.accent800,
-                                  ),
+                                  style: textTheme.bodyMediumAccentDark,
                                 ),
                               ),
                             ],
