@@ -1,3 +1,4 @@
+import 'package:board_gamer_app/data/datasources/auth_remote_data_source.dart';
 import 'package:board_gamer_app/presentation/widgets/start_screen.dart';
 import 'package:board_gamer_app/themes/app_theme.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -12,7 +13,13 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  debugPrint('Firebase successfully initialized!');
+  try {
+    final authDataSource = AuthRemoteDataSource();
+    final user = await authDataSource.ensureSignedIn();
+    debugPrint('Firebase successfully initialized with user: ${user.uid}');
+  } catch (e) {
+    debugPrint('Firebase initialization / auth warning: $e');
+  }
 
   runApp(const MyApp());
 }
