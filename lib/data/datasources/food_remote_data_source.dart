@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/food_vote_model.dart';
 
 class FoodRemoteDataSource {
@@ -18,7 +19,21 @@ class FoodRemoteDataSource {
     required String eventId,
     required FoodVoteModel vote,
   }) async {
-    await _votesCollection(eventId).doc(vote.id).set(vote.toFirestore());
+    var user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      final credential =
+      await FirebaseAuth.instance.signInAnonymously();
+      user = credential.user;
+    }
+
+    if (user == null) {
+      throw Exception('Anmeldung fehlgeschlagen.');
+    }
+
+    await _votesCollection(eventId)
+        .doc(user.uid)
+        .set(vote.toFirestore());
   }
 
   Future<List<FoodVoteModel>> fetchVotes(String eventId) async {
