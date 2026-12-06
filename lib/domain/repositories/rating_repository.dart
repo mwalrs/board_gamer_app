@@ -1,22 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:board_gamer_app/domain/entities/rating_display.dart';
+import 'package:board_gamer_app/domain/entities/rating_submit.dart';
 
-import '../../data/models/rating.dart';
-import '../entities/rating_model.dart';
+abstract class RatingRepository {
+  Future<void> saveRating(RatingSubmit rating);
 
-class RatingRepository {
-  final FirebaseFirestore firestore;
-
-  RatingRepository(this.firestore);
-
-  Future<List<Rating>> getRatings(String gameId) async {
-    final snapshot = await firestore
-        .collection('games')
-        .doc(gameId)
-        .collection('ratings')
-        .get();
-
-    return snapshot.docs
-        .map((doc) => RatingModel.fromFirestore(doc.data(), doc.id))
-        .toList();
-  }
+  Future<List<RatingDisplay>> getRatings(String eventId);
 }
