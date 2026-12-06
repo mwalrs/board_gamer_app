@@ -32,19 +32,12 @@ import 'package:board_gamer_app/themes/colors.dart';
 }*/
 
 class BoardGameTextTheme {
-  static const font = 'Archivo';
-
-  static TextTheme customTextTheme() => const TextTheme(
-    labelMedium: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w800, height: 1.2, color: BoardGameColors.defaultText),
-    bodyMedium: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w400, height: 1.5, color: BoardGameColors.defaultText),
-    titleLarge: TextStyle(fontFamily: font, fontSize: 34, fontWeight: FontWeight.w900, height: 1.08, letterSpacing: -0.68, color: BoardGameColors.defaultText),
-  );
-
-  static TextTheme winnerTextTheme() => const TextTheme(bodyMedium: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w700, height: 1.5, color: BoardGameColors.accent700));
-
-  static TextTheme winnerAccentTextTheme() => const TextTheme(bodyMedium: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w400, height: 1.5, color: BoardGameColors.accent500));
-
-  static TextTheme accent800TextTheme() => const TextTheme(bodyMedium: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w400, height: 1.5, color: BoardGameColors.accent800));
-
-  static TextTheme accent700SemiboldTextTheme() => const TextTheme(bodyMedium: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w600, height: 1.5, color: BoardGameColors.accent700));
+  static TextTheme customTextTheme() {
+    const font = 'Archivo';
+    return const TextTheme(
+      labelMedium: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w800, height: 1.2, color: BoardGameColors.defaultText),
+      bodyMedium: TextStyle(fontFamily: font, fontSize: 15, fontWeight: FontWeight.w400, height: 1.5, color: BoardGameColors.defaultText),
+      titleLarge: TextStyle(fontFamily: font, fontSize: 34, fontWeight: FontWeight.w900, height: 1.08, letterSpacing: -0.68, color: BoardGameColors.defaultText),
+    );
+  }
 }
