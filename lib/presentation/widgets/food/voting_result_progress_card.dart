@@ -1,3 +1,4 @@
+import 'package:board_gamer_app/themes/text_theme.dart';
 import 'package:flutter/material.dart';
 import '../../../domain/entities/cuisine.dart';
 import '../../../domain/entities/food_voting_result.dart';
@@ -41,9 +42,7 @@ class VotingResultProgressCard extends StatelessWidget {
                 ),
                 Text(
                   '${votingResult.totalVotes} ${votingResult.totalVotes == 1 ? 'Stimme' : 'Stimmen'}',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: BoardGameColors.muted,
-                  ),
+                  style: textTheme.bodyMediumMuted,
                 ),
               ],
             ),
@@ -51,10 +50,7 @@ class VotingResultProgressCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'Stimmengleichstand – mehrere Favoriten liegen vorne:',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: BoardGameColors.accent700,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: textTheme.bodyMediumAccentSemiBold,
               ),
             ],
             const SizedBox(height: 16),
@@ -85,26 +81,16 @@ class VotingResultProgressCard extends StatelessWidget {
                               isWinner
                                   ? '${cuisine.displayName} (Favorit)'
                                   : cuisine.displayName,
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontWeight: isWinner
-                                    ? FontWeight.w700
-                                    : FontWeight.w400,
-                                color: isWinner
-                                    ? BoardGameColors.accent700
-                                    : BoardGameColors.defaultText,
-                              ),
+                              style: isWinner
+                                  ? textTheme.bodyMediumAccentBold
+                                  : textTheme.bodyMedium,
                             ),
                           ),
                           Text(
                             '${percentage.round()}% ($count)',
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontWeight: isWinner
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                              color: isWinner
-                                  ? BoardGameColors.accent700
-                                  : BoardGameColors.muted,
-                            ),
+                            style: isWinner
+                                  ? textTheme.bodyMediumAccentBold
+                                  : textTheme.bodyMediumMuted,
                           ),
                         ],
                       ),
