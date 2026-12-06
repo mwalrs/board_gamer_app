@@ -38,6 +38,7 @@ dependencies:
   cloud_firestore: ^7.1.0
   flutter_rating_bar_plus: ^4.0.2
   uuid: ^4.6.0
+  firebase_auth: ^7.1.0
 
 dev_dependencies:
   flutter_test:
