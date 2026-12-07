@@ -27,7 +27,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Board Gamer App',
       theme: AppTheme.theme(),
-      home: const StartScreenTest(),
+      home: const StartScreen(),
     );
   }
 }
