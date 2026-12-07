@@ -7,7 +7,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:board_gamer_app/main.dart';
-import 'package:board_gamer_app/widgets/start_screen.dart';
+import 'package:board_gamer_app/presentation/widgets/start_screen.dart';
 
 void main() {
   testWidgets('App renders StartScreen', (WidgetTester tester) async {

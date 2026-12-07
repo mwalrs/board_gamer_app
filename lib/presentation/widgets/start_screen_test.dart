@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../presentation/widgets/rating/average_ratings_display.dart';
-import '../presentation/screens/delay_submit_screen.dart';
-import '../presentation/widgets/food/food_action_notification_banner.dart';
-import '../presentation/widgets/food/food_process_status_card.dart';
-import '../presentation/widgets/food/voting_reminder_banner.dart';
-import '../presentation/widgets/game_selection/event_notice_box.dart';
-import '../presentation/widgets/rating/rating_display_widget.dart';
-import '../presentation/widgets/rating/rating_display.dart';
-import '../themes/colors.dart';
+import '../../themes/colors.dart';
+import '../../presentation/widgets/rating/average_ratings_display.dart';
+import '../../presentation/screens/delay_submit_screen.dart';
+import '../../presentation/widgets/food/food_action_notification_banner.dart';
+import '../../presentation/widgets/food/food_process_status_card.dart';
+import '../../presentation/widgets/food/voting_reminder_banner.dart';
+import '../../presentation/widgets/game_selection/event_notice_box.dart';
+import '../../presentation/widgets/rating/rating_display_widget.dart';
+import '../../presentation/widgets/rating/rating_display.dart';
 
 class StartScreenTest extends StatelessWidget {
   const StartScreenTest({super.key});
