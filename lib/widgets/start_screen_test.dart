@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+
+import '../presentation/widgets/rating/average_ratings_display.dart';
+import '../presentation/screens/delay_submit_screen.dart';
+import '../presentation/widgets/food/food_action_notification_banner.dart';
+import '../presentation/widgets/food/food_process_status_card.dart';
+import '../presentation/widgets/food/voting_reminder_banner.dart';
+import '../presentation/widgets/game_selection/event_notice_box.dart';
+import '../presentation/widgets/rating/rating_display_widget.dart';
+import '../presentation/widgets/rating/rating_display.dart';
+import '../themes/colors.dart';
+
+class StartScreenTest extends StatelessWidget {
+  const StartScreenTest({super.key});
+
+  static const testWidget = TestWidget.delaySubmitScreen;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return switch (testWidget) {
+      TestWidget.icon => Icon(
+        Icons.casino,
+        size: 100,
+        color: BoardGameColors.accent500,
+      ),
+      TestWidget.title => Text(
+        'Board Gamer',
+        style: textTheme.displayMedium,
+        textAlign: TextAlign.center,
+      ),
+      TestWidget.divider => Divider(
+        height: 2,
+        thickness: 2,
+        color: BoardGameColors.divider,
+      ),
+      TestWidget.description => Text(
+        'Wir erinnern dich 15 Minuten vor jedem Spieleabend - auch wenn die App zu ist.',
+        style: textTheme.bodyMedium,
+        textAlign: TextAlign.center,
+      ),
+      TestWidget.button => ElevatedButton.icon(
+        onPressed: () {},
+        icon: const Icon(Icons.arrow_forward),
+        label: const Text("Los geht's"),
+        iconAlignment: IconAlignment.end,
+      ),
+      TestWidget.averageRatingsDisplay => const AverageRatingsDisplay(
+        averageHost: 4.5,
+        hostReviewCount: 12,
+        averageFood: 4.0,
+        foodReviewCount: 10,
+        averageEvening: 3.5,
+        eveningReviewCount: 8,
+      ),
+      TestWidget.delaySubmitScreen => const DelaySubmitScreen(
+        eventId: 'test_event_123',
+        currentUserId: 'test_user_123',
+      ),
+      TestWidget.ratingDisplay => const RatingDisplay(
+        averageRating: 4.5,
+        reviewCount: 12,
+      ),
+      TestWidget.ratingDisplayWidget => const RatingDisplayWidget(
+        averageRating: 4.5,
+        reviewCount: 12,
+      ),
+      TestWidget.ratingSubmitWidget => throw UnimplementedError(
+        'RatingSubmitWidget benötigt einen RatingSubmitUseCase.',
+      ),
+      TestWidget.cuisineRadioList => throw UnimplementedError(
+        'CuisineRadioList benötigt selectedCuisine und onChanged.',
+      ),
+      TestWidget.foodActionNotificationBanner => FoodActionNotificationBanner(
+        eventDateTime: DateTime(2026, 12, 7, 18, 30),
+        foodStatus: 'pending',
+        isCurrentUserHost: false,
+        hasCurrentUserVoted: false,
+      ),
+      TestWidget.foodProcessStatusCard => const FoodProcessStatusCard(
+        foodStatus: 'pending',
+        hostName: 'Alex',
+      ),
+      TestWidget.votingReminderBanner => const VotingReminderBanner(
+        hostName: 'Alex',
+      ),
+      TestWidget.eventNoticeBox => const EventNoticeBox(),
+    };
+  }
+}
+
+enum TestWidget {
+  icon,
+  title,
+  divider,
+  description,
+  button,
+  averageRatingsDisplay,
+  delaySubmitScreen,
+  ratingDisplay,
+  cuisineRadioList,
+  foodActionNotificationBanner,
+  foodProcessStatusCard,
+  votingReminderBanner,
+  eventNoticeBox,
+  ratingDisplayWidget,
+  ratingSubmitWidget,
+}

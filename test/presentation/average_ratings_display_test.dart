@@ -1,8 +1,8 @@
 import 'package:board_gamer_app/presentation/widgets/rating/rating_display_widget.dart';
-import 'package:board_gamer_app/presentation/widgets/rating_display.dart';
+import 'package:board_gamer_app/presentation/widgets/rating/rating_display.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
-import 'package:board_gamer_app/presentation/widgets/average_ratings_display.dart';
+import 'package:board_gamer_app/presentation/widgets/rating/average_ratings_display.dart';
 
 void main() {
   late List<RatingDisplayWidget> ratings;

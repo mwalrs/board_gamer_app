@@ -1,5 +1,6 @@
 import 'package:board_gamer_app/widgets/start_screen.dart';
 import 'package:board_gamer_app/themes/app_theme.dart';
+import 'package:board_gamer_app/widgets/start_screen_test.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
@@ -26,7 +27,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Board Gamer App',
       theme: AppTheme.theme(),
-      home: const StartScreen(),
+      home: const StartScreenTest(),
     );
   }
 }
