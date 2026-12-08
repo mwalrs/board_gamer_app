@@ -1,21 +1,23 @@
-
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../data/datasources/delay_notice_remote_data_source.dart';
-import '../../data/models/delay_notice_submit_model.dart';
+import '../../data/repositories/delay_notice_repository_impl.dart';
+import '../../domain/entities/delay_notice.dart';
+import '../../domain/repositories/delay_notice_repository.dart';
+import '../../domain/usecases/delay_submit_usecase.dart';
 import '../widgets/delay/delay_input_form.dart';
 
 class DelaySubmitScreen extends StatefulWidget {
   final String eventId;
   final String currentUserId;
-  final DelayNoticeRemoteDataSource? remoteDataSource;
+  final DelayNoticeRepository? repository;
 
   const DelaySubmitScreen({
     super.key,
     required this.eventId,
     required this.currentUserId,
-    this.remoteDataSource,
+    this.repository,
   });
 
   @override
@@ -26,8 +28,13 @@ class _DelaySubmitScreenState extends State<DelaySubmitScreen> {
   final TextEditingController _delayController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  late final DelayNoticeRemoteDataSource _remoteDataSource =
-      widget.remoteDataSource ?? DelayNoticeRemoteDataSource();
+  late final DelaySubmitUseCase _submitUseCase =
+  DelaySubmitUseCase(
+    widget.repository ??
+        DelayNoticeRepositoryImpl(
+          DelayNoticeRemoteDataSource(),
+        ),
+  );
 
   bool _isSaving = false;
 
@@ -37,14 +44,14 @@ class _DelaySubmitScreenState extends State<DelaySubmitScreen> {
     setState(() => _isSaving = true);
 
     try {
-      final notice = DelayNoticeSubmitModel(
+      final notice = DelayNotice(
         id: const Uuid().v4(),
         eventId: widget.eventId,
         senderId: widget.currentUserId,
         delayMinutes: int.parse(_delayController.text.trim()),
       );
 
-      await _remoteDataSource.saveDelayNotice(notice);
+      await _submitUseCase.execute(notice);
 
       if (!mounted) return;
 
@@ -127,8 +134,8 @@ class _DelaySubmitScreenState extends State<DelaySubmitScreen> {
                   onPressed: _isSaving ? null : _onSavePressed,
                   child: _isSaving
                       ? const SizedBox(
-                    height: 20,
                     width: 20,
+                    height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                     ),
