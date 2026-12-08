@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:board_gamer_app/themes/colors.dart';
 import '../../../domain/entities/game_proposal.dart';
 
 class GameSelectionList extends StatelessWidget {
@@ -49,8 +50,6 @@ class _GameOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return InkWell(
       onTap: enabled ? onTap : null,
       borderRadius: BorderRadius.circular(16),
@@ -58,11 +57,13 @@ class _GameOptionCard extends StatelessWidget {
         padding: const EdgeInsets.all(18.0),
         decoration: BoxDecoration(
           color: isSelected
-              ? colorScheme.primary.withValues(alpha: 0.1)
-              : colorScheme.surface,
+              ? BoardGameColors.accent100
+              : BoardGameColors.formColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+            color: isSelected
+                ? BoardGameColors.accent500
+                : BoardGameColors.divider,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -71,14 +72,16 @@ class _GameOptionCard extends StatelessWidget {
             Expanded(
               child: Text(
                 name,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.labelMedium,
               ),
             ),
             Icon(
               isSelected
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
-              color: isSelected ? colorScheme.primary : colorScheme.outline,
+              color: isSelected
+                  ? BoardGameColors.accent500
+                  : BoardGameColors.muted,
             ),
           ],
         ),

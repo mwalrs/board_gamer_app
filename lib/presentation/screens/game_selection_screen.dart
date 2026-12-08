@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/game_proposal.dart';
 import '../widgets/game_selection/event_notice_box.dart';
 import '../widgets/game_selection/game_selection_list.dart';
+import 'package:board_gamer_app/themes/colors.dart';
 
 class GameSelectionScreen extends StatefulWidget {
   final List<GameProposal> games;
@@ -54,7 +55,7 @@ class _GameSelectionScreenState extends State<GameSelectionScreen> {
                 const SizedBox(height: 20),
                 Text(
                   'Welches Spiel soll gespielt werden?',
-                  style: textTheme.titleMedium,
+                  style: textTheme.labelMedium,
                 ),
                 const SizedBox(height: 4),
                 Text('Stimme ab', style: textTheme.bodyMedium),
@@ -79,7 +80,7 @@ class _GameSelectionScreenState extends State<GameSelectionScreen> {
                 Text(
                   'Nach dem Speichern ist die Stimmabgabe endgültig '
                       'und kann nicht rückgängig gemacht werden.',
-                  style: textTheme.bodySmall,
+                  style: textTheme.bodyMedium?.copyWith(color: BoardGameColors.muted),
                 ),
               ],
             ),
@@ -91,7 +92,7 @@ class _GameSelectionScreenState extends State<GameSelectionScreen> {
               padding: const EdgeInsets.all(16.0),
               child: SizedBox(
                 width: double.infinity,
-                child: FilledButton(
+                child: ElevatedButton(
                   onPressed:
                   canVote && _selectedGameId != null ? _onSavePressed : null,
                   child: const Text('Auswahl speichern'),

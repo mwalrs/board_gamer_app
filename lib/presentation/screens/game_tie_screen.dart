@@ -41,9 +41,7 @@ class _GameTieScreenState extends State<GameTieScreen> {
   // Screen
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme
-        .of(context)
-        .textTheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -59,7 +57,7 @@ class _GameTieScreenState extends State<GameTieScreen> {
                 const SizedBox(height: 20),
                 Text(
                   'Welches Spiel soll gespielt werden?',
-                  style: textTheme.titleMedium,
+                  style: textTheme.labelMedium,
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -86,7 +84,7 @@ class _GameTieScreenState extends State<GameTieScreen> {
               padding: const EdgeInsets.all(16.0),
               child: SizedBox(
                 width: double.infinity,
-                child: FilledButton(
+                child: ElevatedButton(
                   // noch nicht entschieden && Spiel ist gewaehlt
                   onPressed: !_isDecided && _selectedGameId != null
                       ? _onConfirmPressed
