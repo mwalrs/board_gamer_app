@@ -22,12 +22,15 @@ class FirestoreGameProposalRepository implements GameProposalRepository {
 
   @override
   Future<void> addProposal(String eventId, GameProposal proposal) async {
+    final docRef = _proposals(eventId).doc();  //fixed: docRef.id statt NULL
+
     final model = GameProposalModel(
-      id: '',
+      id: docRef.id,
       name: proposal.name,
       suggestedBy: proposal.suggestedBy,
       voterIds: proposal.voterIds,
     );
-    await _proposals(eventId).add(model.toFirestore());
+
+    await docRef.set(model.toFirestore());
   }
 }

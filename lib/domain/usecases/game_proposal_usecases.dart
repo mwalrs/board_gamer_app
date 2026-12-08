@@ -1,4 +1,4 @@
-import '../entities/game_proposal.dart';
+// import '../entities/game_proposal.dart';
 import '../repositories/game_proposal_repository.dart';
 
 //Regeln
@@ -49,12 +49,9 @@ class GameProposalUsecases {
     // automatische Stimme fürs eigene Game
     await repository.addProposal( //speichert den Vorschlag in Repo
       eventId,
-      GameProposal(
-        id: '',
-        name: trimmedName,
-        suggestedBy: userId,
-        voterIds: [userId],
-      ),
+      name: trimmedName,
+      suggestedBy: userId,
+      voterIds: [userId],
     );
   }
 }
