@@ -1,3 +1,5 @@
+
+import 'package:board_gamer_app/presentation/widgets/rating/rating_display.dart';
 import 'package:flutter/material.dart';
 
 import '../../themes/colors.dart';
@@ -8,12 +10,22 @@ import '../../presentation/widgets/food/food_process_status_card.dart';
 import '../../presentation/widgets/food/voting_reminder_banner.dart';
 import '../../presentation/widgets/game_selection/event_notice_box.dart';
 import '../../presentation/widgets/rating/rating_display_widget.dart';
-import '../../presentation/widgets/rating/rating_display.dart';
+import '../../presentation/screens/game_proposal_screen.dart';
+import '../../presentation/screens/game_selection_screen.dart';
+import '../../presentation/screens/game_tie_screen.dart';
+import 'package:board_gamer_app/domain/entities/game_proposal.dart';
+
 
 class StartScreenTest extends StatelessWidget {
   const StartScreenTest({super.key});
 
-  static const testWidget = TestWidget.delaySubmitScreen;
+  static const testWidget = TestWidget.ratingDisplay;
+
+  static const _games = [
+  GameProposal(id: '1', name: 'Catan', suggestedBy: 'anna', voterIds: ['anna']),
+  GameProposal(id: '2', name: 'Carcassonne', suggestedBy: 'ben', voterIds: ['ben']),
+  GameProposal(id: '3', name: 'Heroquest', suggestedBy: 'cem', voterIds: ['cem']),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +98,11 @@ class StartScreenTest extends StatelessWidget {
         hostName: 'Alex',
       ),
       TestWidget.eventNoticeBox => const EventNoticeBox(),
+      TestWidget.gameProposalScreen => const GameProposalScreen(),
+      TestWidget.gameSelectionScreen => const GameSelectionScreen(games: _games),
+      TestWidget.gameTieScreen => const GameTieScreen(tiedGames: _games, hostName: 'Alex',
+      ),
+
     };
   }
 }
@@ -106,4 +123,7 @@ enum TestWidget {
   eventNoticeBox,
   ratingDisplayWidget,
   ratingSubmitWidget,
+  gameProposalScreen,
+  gameSelectionScreen,
+  gameTieScreen,
 }
