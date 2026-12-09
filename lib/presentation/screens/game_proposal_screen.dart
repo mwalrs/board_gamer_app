@@ -55,7 +55,7 @@ class _GameProposalScreenState extends State<GameProposalScreen> {
                   Text('Welches Spiel möchtest du vorschlagen?',
                       style: textTheme.labelMedium),
                   const SizedBox(height: 4),
-                  Text('Jede:r kann bis zu 2 Spiele vorschlagen',
+                  Text('Jede:r kann bis zu 2 Spiele vorschlagen.',
                       style: textTheme.bodyMedium
                           ?.copyWith(color: BoardGameColors.muted)),
                   const SizedBox(height: 8),
