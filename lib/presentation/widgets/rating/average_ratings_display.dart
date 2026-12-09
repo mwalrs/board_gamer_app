@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'rating/rating_display_widget.dart';
+import 'rating_display_widget.dart';
 
 class AverageRatingsDisplay extends StatelessWidget {
   final double averageHost;
