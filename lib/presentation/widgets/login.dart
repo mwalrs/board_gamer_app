@@ -1,5 +1,6 @@
 import 'package:board_gamer_app/presentation/screens/event_overview.dart';
 import 'package:board_gamer_app/themes/colors.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class LoginWidget extends StatefulWidget {
@@ -12,19 +13,19 @@ class LoginWidget extends StatefulWidget {
 class _LoginWidgetState extends State<LoginWidget> {
   final _formKey = GlobalKey<FormState>();
 
-  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool successfulLogin = false;
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
-  String? validateUsername(String? value) {
+  String? validateEmail(String? value) {
     if (value == null || value.isEmpty) {
       return "Username darf nicht leer sein!";
     }
@@ -45,10 +46,30 @@ class _LoginWidgetState extends State<LoginWidget> {
   }
 
   Future<void> _handleFirebaseAuthentication(
-    String username,
+    String email,
     String password,
   ) async {
-    // TODO handle login
+    
+
+    try {
+
+      await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
+
+      if (FirebaseAuth.instance.currentUser != null) {
+        successfulLogin = true;
+      }
+
+      
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        debugPrint('No user found for that mail');
+      }
+      if (e.code == 'wrong-password') {
+        debugPrint('Wrong password or mail');
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+    }
 
     if (!mounted) {
       return;
@@ -87,10 +108,10 @@ class _LoginWidgetState extends State<LoginWidget> {
             decoration: InputDecoration(
               hintText: "Username",
               labelText: "Username",
-              prefixIcon: Icon(Icons.person),
+              prefixIcon: Icon(Icons.mail),
             ),
-            controller: _usernameController,
-            validator: validateUsername,
+            controller: _emailController,
+            validator: validateEmail,
           ),
           const SizedBox(height: 10),
           TextFormField(
@@ -99,6 +120,7 @@ class _LoginWidgetState extends State<LoginWidget> {
               labelText: "Password",
               prefixIcon: Icon(Icons.key),
             ),
+            obscureText: true,
             controller: _passwordController,
             validator: validatePassword,
           ),
@@ -108,10 +130,10 @@ class _LoginWidgetState extends State<LoginWidget> {
             child: ElevatedButton.icon(
               onPressed: () async {
                 if (_formKey.currentState!.validate()) {
-                  final username = _usernameController.text;
+                  final email = _emailController.text;
                   final password = _passwordController.text;
 
-                  _handleFirebaseAuthentication(username, password);
+                  _handleFirebaseAuthentication(email, password);
                 }
               },
               icon: const Icon(Icons.arrow_forward),
