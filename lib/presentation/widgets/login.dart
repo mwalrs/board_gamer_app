@@ -29,8 +29,8 @@ class _LoginWidgetState extends State<LoginWidget> {
     if (value == null || value.isEmpty) {
       return "Username darf nicht leer sein!";
     }
-    if (!RegExp(r'^[a-zA-Z0-9]+$').hasMatch(value)) {
-      return "Verwendung ungueltiger Zeichen!";
+    if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$').hasMatch(value)) {
+      return "Verwendung einer ungültigen Email-Adresse";
     }
     return null;
   }
