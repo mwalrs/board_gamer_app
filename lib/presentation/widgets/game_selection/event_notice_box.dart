@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:board_gamer_app/themes/colors.dart';
 
 class EventNoticeBox extends StatelessWidget {
   const EventNoticeBox({super.key});
 
-  Widget _zeile(String titel, String wert) {
+  Widget _zeile(TextTheme textTheme, String titel, String wert) {
     return Text.rich(
       TextSpan(
-        style: const TextStyle(
-            fontSize: 15, height: 1.5, color: Color(0xFF2B3045)),
+        style: textTheme.bodyMedium,
         children: [
-          TextSpan(
-              text: '$titel: ',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+          TextSpan(text: '$titel: ', style: textTheme.labelMedium),
           TextSpan(text: wert),
         ],
       ),
@@ -20,11 +18,13 @@ class EventNoticeBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E3),
-        border: Border.all(color: const Color(0xFFF4DC92), width: 1.5),
+        color: BoardGameColors.formColor,
+        border: Border.all(color: BoardGameColors.divider, width: 1.5),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -33,16 +33,16 @@ class EventNoticeBox extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.only(top: 2),
             child: Icon(Icons.calendar_month_outlined,
-                color: Color(0xFFC97D00), size: 30),
+                color: BoardGameColors.accent500, size: 30),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _zeile('Spieltermin', 'Fr., 23.10.2026, 18:30–23:00'),
-                _zeile('Ort', 'Bergstraße 12'),
-                _zeile('Gastgeber:in', 'Alex'),
+                _zeile(textTheme, 'Spieltermin', 'Fr., 23.10.2026, 18:30–23:00'),
+                _zeile(textTheme, 'Ort', 'Bergstraße 12'),
+                _zeile(textTheme, 'Gastgeber:in', 'Alex'),
               ],
             ),
           ),
