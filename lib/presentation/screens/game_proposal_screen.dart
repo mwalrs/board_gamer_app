@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:board_gamer_app/themes/colors.dart'; // theme package
 import '../widgets/game_selection/event_notice_box.dart';
 
 class GameProposalScreen extends StatefulWidget {
@@ -34,18 +35,12 @@ class _GameProposalScreenState extends State<GameProposalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // theme:text
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F6F1),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        toolbarHeight: 76,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new),
-          onPressed: () => Navigator.maybePop(context),
-        ),
-        title: const Text('Spielvorschlag',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+        title: const Text('Spielvorschlag'),
       ),
       body: Column(
         children: [
@@ -57,40 +52,27 @@ class _GameProposalScreenState extends State<GameProposalScreen> {
                 children: [
                   const EventNoticeBox(),
                   const SizedBox(height: 18),
-                  const Text('Welches Spiel möchtest du vorschlagen?',
-                      style: TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w700)),
+                  Text('Welches Spiel möchtest du vorschlagen?',
+                      style: textTheme.labelMedium),
                   const SizedBox(height: 4),
-                  const Text('Jede:r kann bis zu 2 Spiele vorschlagen',
-                      style:
-                      TextStyle(fontSize: 15, color: Color(0xFF5B6075))),
+                  Text('Jede:r kann bis zu 2 Spiele vorschlagen.',
+                      style: textTheme.bodyMedium
+                          ?.copyWith(color: BoardGameColors.muted)),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                       'Die Abstimmung startet 2 Tage vor dem Spieltermin '
                           'oder sobald alle ihren Vorschlag abgegeben haben.',
-                      style:
-                      TextStyle(fontSize: 15, color: Color(0xFF5B6075))),
+                      style: textTheme.bodyMedium
+                          ?.copyWith(color: BoardGameColors.muted)),
                   const SizedBox(height: 14),
                   TextField(
                     controller: _controller,
-                    style: const TextStyle(fontSize: 17),
                     decoration: InputDecoration(
                       hintText: 'Spielevorschlag (max. 2)',
-                      hintStyle: const TextStyle(color: Color(0xFF777785)),
                       errorText: _fehler,
                       filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 16),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: Color(0xFFDCDEE6)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(
-                            color: Color(0xFFDCDEE6), width: 1.5),
-                      ),
+                      fillColor: BoardGameColors.formColor,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ],
@@ -98,22 +80,20 @@ class _GameProposalScreenState extends State<GameProposalScreen> {
             ),
           ),
           Container(
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-            child: SizedBox(
-              width: double.infinity,
-              height: 58,
-              child: ElevatedButton(
-                onPressed: _speichern,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE8960A),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(29)),
+            // theme: formColor
+            color: BoardGameColors.formColor,
+            child: SafeArea(   // um Button aus Systemleiste zu heben
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16), //unten von 28 auf 16
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 58,
+                  child: ElevatedButton(
+                    onPressed: _speichern,
+                    child: const Text('Vorschlag speichern'),
+                  ),
                 ),
-                child: const Text('Vorschlag speichern',
-                    style:
-                    TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               ),
             ),
           ),
