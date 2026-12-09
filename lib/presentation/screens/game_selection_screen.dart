@@ -58,7 +58,7 @@ class _GameSelectionScreenState extends State<GameSelectionScreen> {
                   style: textTheme.labelMedium,
                 ),
                 const SizedBox(height: 4),
-                Text('Stimme ab', style: textTheme.bodyMedium),
+                Text('Gib eine Stimme ab.', style: textTheme.bodyMedium),
                 const SizedBox(height: 8),
                 Text(
                   'Die Abstimmung wird 12 Stunden vor dem Spieltermin '

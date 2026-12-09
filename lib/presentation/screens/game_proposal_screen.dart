@@ -82,13 +82,18 @@ class _GameProposalScreenState extends State<GameProposalScreen> {
           Container(
             // theme: formColor
             color: BoardGameColors.formColor,
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-            child: SizedBox(
-              width: double.infinity,
-              height: 58,
-              child: ElevatedButton(
-                onPressed: _speichern,
-                child: const Text('Vorschlag speichern'),
+            child: SafeArea(   // um Button aus Systemleiste zu heben
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16), //unten von 28 auf 16
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 58,
+                  child: ElevatedButton(
+                    onPressed: _speichern,
+                    child: const Text('Vorschlag speichern'),
+                  ),
+                ),
               ),
             ),
           ),

@@ -64,7 +64,7 @@ class _GameOptionCard extends StatelessWidget {
             color: isSelected
                 ? BoardGameColors.accent500
                 : BoardGameColors.divider,
-            width: isSelected ? 2 : 1,
+            width: 2,
           ),
         ),
         child: Row(
