@@ -14,12 +14,15 @@ import '../../presentation/screens/game_proposal_screen.dart';
 import '../../presentation/screens/game_selection_screen.dart';
 import '../../presentation/screens/game_tie_screen.dart';
 import 'package:board_gamer_app/domain/entities/game_proposal.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/repositories/firestore_game_proposal_repository.dart';
+import '../../domain/usecases/game_proposal_usecases.dart';
 
 
 class StartScreenTest extends StatelessWidget {
   const StartScreenTest({super.key});
 
-  static const testWidget = TestWidget.ratingDisplay;
+  static const testWidget = TestWidget.gameProposalScreen;
 
   static const _games = [
   GameProposal(id: '1', name: 'Catan', suggestedBy: 'anna', voterIds: ['anna']),
@@ -98,7 +101,14 @@ class StartScreenTest extends StatelessWidget {
         hostName: 'Alex',
       ),
       TestWidget.eventNoticeBox => const EventNoticeBox(),
-      TestWidget.gameProposalScreen => const GameProposalScreen(),
+      TestWidget.gameProposalScreen => GameProposalScreen(
+        //Firestore
+        usecases: GameProposalUsecases(
+          FirestoreGameProposalRepository(FirebaseFirestore.instance),
+        ),
+        eventId: 'testEvent', // Testwert
+        userId: 'testUser', // Testwert
+      ),
       TestWidget.gameSelectionScreen => const GameSelectionScreen(games: _games),
       TestWidget.gameTieScreen => const GameTieScreen(tiedGames: _games, hostName: 'Alex',
       ),
