@@ -27,18 +27,40 @@ class SaveSelectedRestaurantUseCase {
 
   SaveSelectedRestaurantUseCase(this._repository);
 
-  /// Checks whether a URL is syntactically valid and uses http or https
-  bool isValidMenuUrl(String url) {
-    final trimmed = url.trim();
-    if (trimmed.isEmpty) return false;
-
-    final uri = Uri.tryParse(trimmed);
-    if (uri == null || !uri.hasScheme) return false;
-    if (uri.scheme != 'http' && uri.scheme != 'https') return false;
-    if (uri.host.isEmpty || !uri.host.contains('.')) return false;
-
-    return true;
+  static String? validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Bitte gib den Namen des Restaurants ein.';
+    }
+    return null;
   }
+
+  static String normalizeMenuUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return trimmed;
+    if (!trimmed.contains('://')) {
+      return 'https://$trimmed';
+    }
+    return trimmed;
+  }
+
+  static String? validateMenuUrl(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Bitte gib einen Link zur Speisekarte oder Bestellseite ein.';
+    }
+    final normalized = normalizeMenuUrl(value);
+    final uri = Uri.tryParse(normalized);
+    if (uri == null ||
+        !uri.hasScheme ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty ||
+        !uri.host.contains('.')) {
+      return 'Bitte gib eine gültige URL ein (z. B. https://... oder www.beispiel.de).';
+    }
+    return null;
+  }
+
+  /// Checks whether a URL is syntactically valid and uses http or https
+  bool isValidMenuUrl(String url) => validateMenuUrl(url) == null;
 
   /// Determines the target status when saving the restaurant:
   /// Changes from ‘pending’ to ‘in_progress’
@@ -58,27 +80,24 @@ class SaveSelectedRestaurantUseCase {
     String currentFoodStatus = 'pending',
     String restaurantId = defaultRestaurantDocId,
   }) async {
+    final nameError = validateName(name);
+    if (nameError != null) {
+      throw InvalidRestaurantDataException(nameError);
+    }
+
+    final urlError = validateMenuUrl(menuUrl);
+    if (urlError != null) {
+      throw InvalidRestaurantDataException(urlError);
+    }
+
     final trimmedName = name.trim();
-    final trimmedUrl = menuUrl.trim();
-
-    if (trimmedName.isEmpty) {
-      throw const InvalidRestaurantDataException(
-        'Bitte gib den Namen des Restaurants ein.',
-      );
-    }
-
-    if (!isValidMenuUrl(trimmedUrl)) {
-      throw const InvalidRestaurantDataException(
-        'Bitte gib eine gültige Menü-URL (mit http:// oder https://) ein.',
-      );
-    }
-
+    final normalizedUrl = normalizeMenuUrl(menuUrl);
     final nextStatus = resolveNextFoodStatus(currentFoodStatus);
 
     final restaurant = Restaurant(
       id: restaurantId,
       name: trimmedName,
-      menu: trimmedUrl,
+      menu: normalizedUrl,
     );
 
     await _repository.saveSelectedRestaurant(

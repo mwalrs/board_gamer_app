@@ -68,44 +68,14 @@ class _HostRestaurantSelectionScreenState
     super.dispose();
   }
 
-  String? _validateName(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Bitte gib den Namen des Restaurants ein.';
-    }
-    return null;
-  }
-
-  String _normalizeUrl(String rawUrl) {
-    final trimmed = rawUrl.trim();
-    if (trimmed.isEmpty) return trimmed;
-    if (!trimmed.contains('://')) {
-      return 'https://$trimmed';
-    }
-    return trimmed;
-  }
-
-  String? _validateUrl(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Bitte gib einen Link zur Speisekarte oder Bestellseite ein.';
-    }
-    final normalized = _normalizeUrl(value);
-    final uri = Uri.tryParse(normalized);
-    if (uri == null ||
-        !uri.hasScheme ||
-        (uri.scheme != 'http' && uri.scheme != 'https') ||
-        uri.host.isEmpty ||
-        !uri.host.contains('.')) {
-      return 'Bitte gib eine gültige URL ein (z. B. https://... oder www.beispiel.de).';
-    }
-    return null;
-  }
-
   Future<void> _onSavePressed() async {
     if (_isSaving || _isEditingLocked) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final name = _nameController.text.trim();
-    final menuUrl = _normalizeUrl(_menuUrlController.text);
+    final menuUrl = SaveSelectedRestaurantUseCase.normalizeMenuUrl(
+      _menuUrlController.text,
+    );
 
     setState(() => _isSaving = true);
     try {
@@ -246,7 +216,7 @@ class _HostRestaurantSelectionScreenState
                               hintText: 'z. B. Pizzeria Da Luigi',
                               border: OutlineInputBorder(),
                             ),
-                            validator: _validateName,
+                            validator: SaveSelectedRestaurantUseCase.validateName,
                           ),
                           const SizedBox(height: 16),
                           TextFormField(
@@ -259,7 +229,7 @@ class _HostRestaurantSelectionScreenState
                               hintText: 'https://...',
                               border: OutlineInputBorder(),
                             ),
-                            validator: _validateUrl,
+                            validator: SaveSelectedRestaurantUseCase.validateMenuUrl,
                           ),
                         ],
                       ),
