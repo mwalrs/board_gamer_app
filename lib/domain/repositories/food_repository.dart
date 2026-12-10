@@ -25,4 +25,10 @@ abstract class FoodRepository {
 
   /// Loads the currently selected restaurant for an event (null if not set yet)
   Future<Restaurant?> getSelectedRestaurant(String eventId);
+
+  /// Loads the current foodStatus for an event ('pending', 'in_progress', 'completed')
+  Future<String> getFoodStatus(String eventId);
+
+  /// Watches the current foodStatus for an event in realtime
+  Stream<String> watchFoodStatus(String eventId);
 }

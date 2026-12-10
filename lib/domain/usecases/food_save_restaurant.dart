@@ -1,24 +1,8 @@
 import '../entities/restaurant.dart';
+import '../exceptions/food_exceptions.dart';
 import '../repositories/food_repository.dart';
 
-class InvalidRestaurantDataException implements Exception {
-  final String message;
-  const InvalidRestaurantDataException(this.message);
-
-  @override
-  String toString() => message;
-}
-
-class OrderAlreadyCompletedException implements Exception {
-  final String message;
-  const OrderAlreadyCompletedException([
-    this.message =
-    'Die Bestellung wurde bereits abgeschlossen. Das Restaurant kann nicht mehr geändert werden.',
-  ]);
-
-  @override
-  String toString() => message;
-}
+export '../exceptions/food_exceptions.dart';
 
 class SaveSelectedRestaurantUseCase {
   static const String defaultRestaurantDocId = 'selected';
@@ -62,6 +46,21 @@ class SaveSelectedRestaurantUseCase {
   /// Checks whether a URL is syntactically valid and uses http or https
   bool isValidMenuUrl(String url) => validateMenuUrl(url) == null;
 
+  /// Fetches the current foodStatus for an event from the repository
+  Future<String> getCurrentFoodStatus(String eventId) {
+    return _repository.getFoodStatus(eventId);
+  }
+
+  /// Watches the current foodStatus for an event in realtime
+  Stream<String> watchFoodStatus(String eventId) {
+    return _repository.watchFoodStatus(eventId);
+  }
+
+  /// Loads the currently selected restaurant for an event
+  Future<Restaurant?> getSelectedRestaurant(String eventId) {
+    return _repository.getSelectedRestaurant(eventId);
+  }
+
   /// Determines the target status when saving the restaurant:
   /// Changes from ‘pending’ to ‘in_progress’
   String resolveNextFoodStatus(String currentFoodStatus) {
@@ -71,13 +70,13 @@ class SaveSelectedRestaurantUseCase {
     return 'in_progress';
   }
 
-  /// Validates the name and menu URL, saves the restaurant, and sets foodStatus to ‘in_progress’
-  /// Returns the saved [Restaurant]
+  /// Validates name & menu URL, checks current foodStatus from the database,
+  /// saves the restaurant atomically and sets foodStatus to ‘in_progress’.
+  /// Returns the saved [Restaurant].
   Future<Restaurant> execute({
     required String eventId,
     required String name,
     required String menuUrl,
-    String currentFoodStatus = 'pending',
     String restaurantId = defaultRestaurantDocId,
   }) async {
     final nameError = validateName(name);
@@ -90,14 +89,13 @@ class SaveSelectedRestaurantUseCase {
       throw InvalidRestaurantDataException(urlError);
     }
 
-    final trimmedName = name.trim();
-    final normalizedUrl = normalizeMenuUrl(menuUrl);
+    final currentFoodStatus = await _repository.getFoodStatus(eventId);
     final nextStatus = resolveNextFoodStatus(currentFoodStatus);
 
     final restaurant = Restaurant(
       id: restaurantId,
-      name: trimmedName,
-      menu: normalizedUrl,
+      name: name.trim(),
+      menu: normalizeMenuUrl(menuUrl),
     );
 
     await _repository.saveSelectedRestaurant(

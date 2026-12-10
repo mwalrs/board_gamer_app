@@ -57,4 +57,14 @@ class FoodRepositoryImpl implements FoodRepository {
   Future<Restaurant?> getSelectedRestaurant(String eventId) {
     return _remoteDataSource.fetchRestaurant(eventId);
   }
+
+  @override
+  Future<String> getFoodStatus(String eventId) {
+    return _remoteDataSource.fetchFoodStatus(eventId);
+  }
+
+  @override
+  Stream<String> watchFoodStatus(String eventId) {
+    return _remoteDataSource.watchFoodStatus(eventId);
+  }
 }

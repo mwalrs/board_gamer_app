@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:board_gamer_app/themes/text_theme.dart';
 import 'package:flutter/material.dart';
 import '../../data/datasources/food_remote_data_source.dart';
@@ -36,22 +38,22 @@ class _HostRestaurantSelectionScreenState
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _menuUrlController;
+  late final SaveSelectedRestaurantUseCase _saveUseCase;
+  StreamSubscription<String>? _foodStatusSubscription;
   late String _currentFoodStatus;
 
   bool _isSaving = false;
   late bool _hasExistingRestaurant;
-
-  SaveSelectedRestaurantUseCase get _saveUseCase =>
-      widget.saveRestaurantUseCase ??
-      SaveSelectedRestaurantUseCase(
-        FoodRepositoryImpl(FoodRemoteDataSource()),
-      );
 
   bool get _isEditingLocked => _currentFoodStatus == 'completed';
 
   @override
   void initState() {
     super.initState();
+    _saveUseCase = widget.saveRestaurantUseCase ??
+        SaveSelectedRestaurantUseCase(
+          FoodRepositoryImpl(FoodRemoteDataSource()),
+        );
     _currentFoodStatus = widget.foodStatus;
     final existing = widget.initialRestaurant;
     _hasExistingRestaurant =
@@ -59,10 +61,47 @@ class _HostRestaurantSelectionScreenState
 
     _nameController = TextEditingController(text: existing?.name ?? '');
     _menuUrlController = TextEditingController(text: existing?.menu ?? '');
+
+    if (widget.saveRestaurantUseCase != null || widget.onSaveRestaurant == null) {
+      _subscribeToFoodStatus();
+      _loadExistingRestaurantIfNeeded();
+    }
+  }
+
+  void _subscribeToFoodStatus() {
+    _foodStatusSubscription = _saveUseCase.watchFoodStatus(widget.eventId).listen(
+      (status) {
+        if (!mounted || status == _currentFoodStatus) return;
+        setState(() {
+          _currentFoodStatus = status;
+        });
+      },
+      onError: (_) {
+        // Keep current status as fallback if stream fails
+      },
+    );
+  }
+
+  Future<void> _loadExistingRestaurantIfNeeded() async {
+    if (widget.initialRestaurant != null) return;
+    try {
+      final existing = await _saveUseCase.getSelectedRestaurant(widget.eventId);
+      if (!mounted || existing == null || existing.name.trim().isEmpty) return;
+      setState(() {
+        _hasExistingRestaurant = true;
+        if (_nameController.text.isEmpty && _menuUrlController.text.isEmpty) {
+          _nameController.text = existing.name;
+          _menuUrlController.text = existing.menu;
+        }
+      });
+    } catch (_) {
+      // Keep fallback state when offline or running tests without Firebase
+    }
   }
 
   @override
   void dispose() {
+    _foodStatusSubscription?.cancel();
     _nameController.dispose();
     _menuUrlController.dispose();
     super.dispose();
@@ -86,7 +125,6 @@ class _HostRestaurantSelectionScreenState
           eventId: widget.eventId,
           name: name,
           menuUrl: menuUrl,
-          currentFoodStatus: _currentFoodStatus,
         );
       }
 
@@ -113,6 +151,9 @@ class _HostRestaurantSelectionScreenState
       );
     } on OrderAlreadyCompletedException catch (e) {
       if (!mounted) return;
+      setState(() {
+        _currentFoodStatus = 'completed';
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message)),
       );
@@ -160,6 +201,33 @@ class _HostRestaurantSelectionScreenState
                     votingResult: widget.votingResult,
                   ),
                   const SizedBox(height: 20),
+
+                  // Hint when order is already completed
+                  if (_isEditingLocked)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Card(
+                        color: BoardGameColors.accent100,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.lock_outline,
+                                color: BoardGameColors.accent700,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Die Bestellung wurde bereits abgeschlossen. Änderungen am Restaurant sind nicht mehr möglich.',
+                                  style: textTheme.bodyMediumAccentDark,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
 
                   // Hint on subsequent Editing
                   if (_hasExistingRestaurant && !_isEditingLocked)
