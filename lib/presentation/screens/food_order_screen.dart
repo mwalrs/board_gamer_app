@@ -121,18 +121,41 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
     });
   }
 
+  void _showMenuLaunchError() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Die Speisekarte konnte nicht geöffnet werden.'),
+      ),
+    );
+  }
+
   Future<void> _openMenu() async {
     final menuUrl = widget.restaurant?.menu.trim() ?? '';
     if (menuUrl.isEmpty) return;
 
     if (widget.onOpenMenuUrl != null) {
-      await widget.onOpenMenuUrl!(menuUrl);
+      try {
+        await widget.onOpenMenuUrl!(menuUrl);
+      } catch (_) {
+        _showMenuLaunchError();
+      }
       return;
     }
 
     final uri = Uri.tryParse(menuUrl);
-    if (uri != null) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (uri == null || !uri.hasScheme) {
+      _showMenuLaunchError();
+      return;
+    }
+
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        _showMenuLaunchError();
+      }
+    } catch (_) {
+      _showMenuLaunchError();
     }
   }
 

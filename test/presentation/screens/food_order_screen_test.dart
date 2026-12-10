@@ -147,4 +147,56 @@ void main() {
       expect(savedOrder!.totalPrice, 13.50);
     },
   );
+
+  testWidgets(
+    'shows error snackbar when menu URL is invalid or opening menu fails',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.theme(),
+          home: const FoodOrderScreen(
+            eventId: 'event_1',
+            currentUserId: 'user_2',
+            currentUserName: 'Nutzer2',
+            hostName: 'Nutzer1',
+            restaurant: Restaurant(
+              id: 'host_1',
+              name: 'Pizzeria Da Luigi',
+              menu: 'ungueltige-url',
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Speisekarte öffnen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Die Speisekarte konnte nicht geöffnet werden.'),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.theme(),
+          home: FoodOrderScreen(
+            eventId: 'event_1',
+            currentUserId: 'user_2',
+            currentUserName: 'Nutzer2',
+            hostName: 'Nutzer1',
+            restaurant: testRestaurant,
+            onOpenMenuUrl: (_) async => throw Exception('launch failed'),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Speisekarte öffnen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Die Speisekarte konnte nicht geöffnet werden.'),
+        findsOneWidget,
+      );
+    },
+  );
 }

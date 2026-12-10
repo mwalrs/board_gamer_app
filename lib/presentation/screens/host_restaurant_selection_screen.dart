@@ -75,18 +75,27 @@ class _HostRestaurantSelectionScreenState
     return null;
   }
 
+  String _normalizeUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return trimmed;
+    if (!trimmed.contains('://')) {
+      return 'https://$trimmed';
+    }
+    return trimmed;
+  }
+
   String? _validateUrl(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Bitte gib einen Link zur Speisekarte oder Bestellseite ein.';
     }
-    final trimmed = value.trim();
-    final uri = Uri.tryParse(trimmed);
+    final normalized = _normalizeUrl(value);
+    final uri = Uri.tryParse(normalized);
     if (uri == null ||
         !uri.hasScheme ||
         (uri.scheme != 'http' && uri.scheme != 'https') ||
         uri.host.isEmpty ||
         !uri.host.contains('.')) {
-      return 'Bitte gib eine gültige URL (mit http:// oder https://) ein.';
+      return 'Bitte gib eine gültige URL ein (z. B. https://... oder www.beispiel.de).';
     }
     return null;
   }
@@ -96,7 +105,7 @@ class _HostRestaurantSelectionScreenState
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final name = _nameController.text.trim();
-    final menuUrl = _menuUrlController.text.trim();
+    final menuUrl = _normalizeUrl(_menuUrlController.text);
 
     setState(() => _isSaving = true);
     try {
