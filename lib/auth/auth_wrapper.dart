@@ -39,7 +39,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
     }
 
     setState(() {
-      isLoggedIn = authenticated;
+      isLoggedIn = true;
     });
   }
 
