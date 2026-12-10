@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:board_gamer_app/themes/text_theme.dart';
 import 'package:flutter/material.dart';
+import '../../data/datasources/food_remote_data_source.dart';
+import '../../data/repositories/food_repository_impl.dart';
 import '../../domain/entities/food_voting_result.dart';
 import '../../domain/entities/restaurant.dart';
+import '../../domain/usecases/food_save_restaurant.dart';
 import '../../themes/colors.dart';
 import '../widgets/food/voting_result_progress_card.dart';
 
@@ -10,6 +15,7 @@ class HostRestaurantSelectionScreen extends StatefulWidget {
   final FoodVotingResult votingResult;
   final Restaurant? initialRestaurant;
   final String foodStatus;
+  final SaveSelectedRestaurantUseCase? saveRestaurantUseCase;
   final Future<void> Function(String name, String menuUrl)? onSaveRestaurant;
 
   const HostRestaurantSelectionScreen({
@@ -18,6 +24,7 @@ class HostRestaurantSelectionScreen extends StatefulWidget {
     required this.votingResult,
     this.initialRestaurant,
     this.foodStatus = 'pending',
+    this.saveRestaurantUseCase,
     this.onSaveRestaurant,
   });
 
@@ -31,60 +38,73 @@ class _HostRestaurantSelectionScreenState
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _menuUrlController;
+  late final SaveSelectedRestaurantUseCase _saveUseCase;
+  StreamSubscription<String>? _foodStatusSubscription;
+  late String _currentFoodStatus;
 
   bool _isSaving = false;
   late bool _hasExistingRestaurant;
 
-  bool get _isEditingLocked => widget.foodStatus == 'completed';
+  bool get _isEditingLocked => _currentFoodStatus == 'completed';
 
   @override
   void initState() {
     super.initState();
+    _saveUseCase = widget.saveRestaurantUseCase ??
+        SaveSelectedRestaurantUseCase(
+          FoodRepositoryImpl(FoodRemoteDataSource()),
+        );
+    _currentFoodStatus = widget.foodStatus;
     final existing = widget.initialRestaurant;
     _hasExistingRestaurant =
         existing != null && existing.name.trim().isNotEmpty;
 
     _nameController = TextEditingController(text: existing?.name ?? '');
     _menuUrlController = TextEditingController(text: existing?.menu ?? '');
+
+    if (widget.saveRestaurantUseCase != null || widget.onSaveRestaurant == null) {
+      _subscribeToFoodStatus();
+      _loadExistingRestaurantIfNeeded();
+    }
+  }
+
+  void _subscribeToFoodStatus() {
+    _foodStatusSubscription = _saveUseCase.watchFoodStatus(widget.eventId).listen(
+      (status) {
+        if (!mounted || status == _currentFoodStatus) return;
+        setState(() {
+          _currentFoodStatus = status;
+        });
+      },
+      onError: (_) {
+        // Keep current status as fallback if stream fails
+      },
+    );
+  }
+
+  Future<void> _loadExistingRestaurantIfNeeded() async {
+    if (widget.initialRestaurant != null) return;
+    try {
+      final existing = await _saveUseCase.getSelectedRestaurant(widget.eventId);
+      if (!mounted || existing == null || existing.name.trim().isEmpty) return;
+      setState(() {
+        _hasExistingRestaurant = true;
+        if (_nameController.text.isEmpty && _menuUrlController.text.isEmpty) {
+          _nameController.text = existing.name;
+          _menuUrlController.text = existing.menu;
+        }
+      });
+    } catch (_) {
+      // Keep fallback state when offline or running tests without Firebase
+    }
   }
 
   @override
   void dispose() {
+    _foodStatusSubscription?.cancel();
     _nameController.dispose();
     _menuUrlController.dispose();
     super.dispose();
-  }
-
-  String? _validateName(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Bitte gib den Namen des Restaurants ein.';
-    }
-    return null;
-  }
-
-  String _normalizeUrl(String rawUrl) {
-    final trimmed = rawUrl.trim();
-    if (trimmed.isEmpty) return trimmed;
-    if (!trimmed.contains('://')) {
-      return 'https://$trimmed';
-    }
-    return trimmed;
-  }
-
-  String? _validateUrl(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Bitte gib einen Link zur Speisekarte oder Bestellseite ein.';
-    }
-    final normalized = _normalizeUrl(value);
-    final uri = Uri.tryParse(normalized);
-    if (uri == null ||
-        !uri.hasScheme ||
-        (uri.scheme != 'http' && uri.scheme != 'https') ||
-        uri.host.isEmpty ||
-        !uri.host.contains('.')) {
-      return 'Bitte gib eine gültige URL ein (z. B. https://... oder www.beispiel.de).';
-    }
-    return null;
   }
 
   Future<void> _onSavePressed() async {
@@ -92,18 +112,27 @@ class _HostRestaurantSelectionScreenState
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final name = _nameController.text.trim();
-    final menuUrl = _normalizeUrl(_menuUrlController.text);
+    final menuUrl = SaveSelectedRestaurantUseCase.normalizeMenuUrl(
+      _menuUrlController.text,
+    );
 
     setState(() => _isSaving = true);
     try {
       if (widget.onSaveRestaurant != null) {
         await widget.onSaveRestaurant!(name, menuUrl);
+      } else {
+        await _saveUseCase.execute(
+          eventId: widget.eventId,
+          name: name,
+          menuUrl: menuUrl,
+        );
       }
 
       if (!mounted) return;
       final wasEdit = _hasExistingRestaurant;
       setState(() {
         _hasExistingRestaurant = true;
+        _currentFoodStatus = 'in_progress';
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -114,6 +143,19 @@ class _HostRestaurantSelectionScreenState
                 : 'Restaurant „$name“ wurde gespeichert.',
           ),
         ),
+      );
+    } on InvalidRestaurantDataException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    } on OrderAlreadyCompletedException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _currentFoodStatus = 'completed';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
       );
     } catch (_) {
       if (!mounted) return;
@@ -159,6 +201,33 @@ class _HostRestaurantSelectionScreenState
                     votingResult: widget.votingResult,
                   ),
                   const SizedBox(height: 20),
+
+                  // Hint when order is already completed
+                  if (_isEditingLocked)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Card(
+                        color: BoardGameColors.accent100,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12.0),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.lock_outline,
+                                color: BoardGameColors.accent700,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Die Bestellung wurde bereits abgeschlossen. Änderungen am Restaurant sind nicht mehr möglich.',
+                                  style: textTheme.bodyMediumAccentDark,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
 
                   // Hint on subsequent Editing
                   if (_hasExistingRestaurant && !_isEditingLocked)
@@ -215,7 +284,7 @@ class _HostRestaurantSelectionScreenState
                               hintText: 'z. B. Pizzeria Da Luigi',
                               border: OutlineInputBorder(),
                             ),
-                            validator: _validateName,
+                            validator: SaveSelectedRestaurantUseCase.validateName,
                           ),
                           const SizedBox(height: 16),
                           TextFormField(
@@ -228,7 +297,7 @@ class _HostRestaurantSelectionScreenState
                               hintText: 'https://...',
                               border: OutlineInputBorder(),
                             ),
-                            validator: _validateUrl,
+                            validator: SaveSelectedRestaurantUseCase.validateMenuUrl,
                           ),
                         ],
                       ),
@@ -251,15 +320,15 @@ class _HostRestaurantSelectionScreenState
                       : _onSavePressed,
                   child: _isSaving
                       ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : Text(
-                    _hasExistingRestaurant
-                        ? 'Änderungen speichern'
-                        : 'Restaurant speichern',
-                  ),
+                          _hasExistingRestaurant
+                              ? 'Änderungen speichern'
+                              : 'Restaurant speichern',
+                        ),
                 ),
               ),
             ),
