@@ -12,7 +12,7 @@ void main() {
     );
   }
 
-  final usernameField = fieldWithLabel('Username');
+  final emailField = fieldWithLabel('Username');
   final passwordField = fieldWithLabel('Password');
   final loginButton = find.widgetWithText(ElevatedButton, 'Anmelden');
 
@@ -36,40 +36,40 @@ void main() {
         (WidgetTester tester) async {
       await setupWidget(tester);
 
-      expect(usernameField, findsOneWidget);
+      expect(emailField, findsOneWidget);
       expect(passwordField, findsOneWidget);
       expect(loginButton, findsOneWidget);
     });
 
-    testWidgets('shows errors when username and password are empty',
+    testWidgets('shows errors when email and password are empty',
         (WidgetTester tester) async {
       await setupWidget(tester);
 
       await tester.tap(loginButton);
       await tester.pump();
 
-      expect(find.text('Username darf nicht leer sein!'), findsOneWidget);
+      expect(find.text('Email darf nicht leer sein!'), findsOneWidget);
       expect(find.text('Password darf nicht leer sein!'), findsOneWidget);
     });
 
-    testWidgets('shows error when username contains invalid characters',
+    testWidgets('shows error when email is invalid',
         (WidgetTester tester) async {
       await setupWidget(tester);
 
       await tester.enterText(
-          usernameField, MockLoginData.usernameWithSpecialChars);
+          emailField, MockLoginData.invalidEmail);
       await tester.enterText(passwordField, MockLoginData.validPassword);
       await tester.tap(loginButton);
       await tester.pump();
 
-      expect(find.text('Verwendung ungueltiger Zeichen!'), findsOneWidget);
+      expect(find.text('Verwendung einer ungültigen Email-Adresse'), findsOneWidget);
     });
 
     testWidgets('shows error when password has less than 8 characters',
         (WidgetTester tester) async {
       await setupWidget(tester);
 
-      await tester.enterText(usernameField, MockLoginData.validUsername);
+      await tester.enterText(emailField, MockLoginData.validEmail);
       await tester.enterText(passwordField, MockLoginData.shortPassword);
       await tester.tap(loginButton);
       await tester.pump();
@@ -84,7 +84,7 @@ void main() {
         (WidgetTester tester) async {
       await setupWidget(tester);
 
-      await tester.enterText(usernameField, MockLoginData.validUsername);
+      await tester.enterText(emailField, MockLoginData.validEmail);
       await tester.enterText(passwordField, MockLoginData.passwordWithMinLength);
       await tester.tap(loginButton);
       await tester.pump();
@@ -97,11 +97,11 @@ void main() {
     });
 
     testWidgets(
-        'shows snackbar, clears password and keeps username on failed login',
+        'shows snackbar, clears password and keeps email on failed login',
         (WidgetTester tester) async {
       await setupWidget(tester);
 
-      await tester.enterText(usernameField, MockLoginData.validUsername);
+      await tester.enterText(emailField, MockLoginData.validEmail);
       await tester.enterText(passwordField, MockLoginData.validPassword);
       await tester.tap(loginButton);
       await tester.pump();
@@ -110,7 +110,7 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.text('Login fehlgeschlagen!'), findsOneWidget);
       expect(fieldText(tester, passwordField), isEmpty);
-      expect(fieldText(tester, usernameField), MockLoginData.validUsername);
+      expect(fieldText(tester, emailField), MockLoginData.validEmail);
     });
   });
 }

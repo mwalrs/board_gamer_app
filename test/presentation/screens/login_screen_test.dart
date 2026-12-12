@@ -39,7 +39,7 @@ void main() {
 
       await tester.enterText(
         fieldWithLabel('Username'),
-        MockLoginData.validUsername,
+        MockLoginData.validEmail,
       );
       await tester.enterText(
         fieldWithLabel('Password'),
