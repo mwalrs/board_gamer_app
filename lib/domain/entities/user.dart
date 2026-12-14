@@ -16,6 +16,6 @@ class User {
     required this.zipCode,
     required this.city,
     this.host = false,
-    this.rotationCount = 0
+    this.rotationCount = 0,
   });
 }

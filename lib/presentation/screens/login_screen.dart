@@ -1,9 +1,12 @@
+import 'package:board_gamer_app/domain/repositories/auth_repository.dart';
 import 'package:board_gamer_app/presentation/widgets/login.dart';
 import 'package:board_gamer_app/themes/colors.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatelessWidget {
-  const LoginScreen({super.key});
+  final AuthRepository repository;
+
+  const LoginScreen({super.key, required this.repository});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,7 @@ class LoginScreen extends StatelessWidget {
                   color: BoardGameColors.divider,
                 ),
                 const SizedBox(height: 25),
-                LoginWidget(),
+                LoginWidget(repository: repository),
               ],
             ),
           ),

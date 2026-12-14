@@ -11,11 +11,15 @@ class UserRemoteDataSource {
     return _firestore.collection('users');
   }
 
-  Future<UserModel?> getUser(String id) async {
-    final snapshot = await _userCollection.where('id', isEqualTo: id).get();
+  /// Loads the user document whose id is the Firebase Auth [uid].
+  Future<UserModel?> getUser(String uid) async {
+    final doc = await _userCollection.doc(uid).get();
+    final data = doc.data();
 
-    return snapshot.docs
-        .map((doc) => UserModel.fromFirestore(doc.data()))
-        .firstOrNull;
+    if (data == null) {
+      return null;
+    }
+
+    return UserModel.fromFirestore(data, doc.id);
   }
 }

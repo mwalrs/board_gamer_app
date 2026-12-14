@@ -1,30 +1,40 @@
+import 'package:board_gamer_app/domain/exceptions/auth_exception.dart';
 import 'package:board_gamer_app/presentation/screens/login_screen.dart';
 import 'package:board_gamer_app/presentation/widgets/login.dart';
 import 'package:board_gamer_app/themes/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
+import '../../mocks/mock_auth_repository.dart';
 import '../../mocks/mock_login_data.dart';
 
 void main() {
+  late MockAuthRepository repository;
+
   Finder fieldWithLabel(String label) {
     return find.byWidgetPredicate(
       (widget) => widget is TextField && widget.decoration?.labelText == label,
     );
   }
 
+  setUp(() {
+    repository = MockAuthRepository();
+  });
+
   Future<void> setupWidget(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.theme(),
-        home: const LoginScreen(),
+        home: LoginScreen(repository: repository),
       ),
     );
   }
 
   group('LoginScreen', () {
-    testWidgets('displays icon, title, divider and login widget',
-        (WidgetTester tester) async {
+    testWidgets('displays icon, title, divider and login widget', (
+      WidgetTester tester,
+    ) async {
       await setupWidget(tester);
 
       expect(find.byIcon(Icons.casino), findsOneWidget);
@@ -33,12 +43,15 @@ void main() {
       expect(find.byType(LoginWidget), findsOneWidget);
     });
 
-    testWidgets('shows snackbar when login with mock credentials fails',
-        (WidgetTester tester) async {
+    testWidgets('shows repository message as snackbar when login fails', (
+      WidgetTester tester,
+    ) async {
+      when(() => repository.login(any(), any()))
+          .thenThrow(const AuthException('Keine Internetverbindung.'));
       await setupWidget(tester);
 
       await tester.enterText(
-        fieldWithLabel('Username'),
+        fieldWithLabel('E-Mail'),
         MockLoginData.validEmail,
       );
       await tester.enterText(
@@ -50,7 +63,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 750));
 
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Login fehlgeschlagen!'), findsOneWidget);
+      expect(find.text('Keine Internetverbindung.'), findsOneWidget);
     });
   });
 }

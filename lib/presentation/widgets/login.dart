@@ -1,11 +1,14 @@
+import 'package:board_gamer_app/domain/exceptions/auth_exception.dart';
 import 'package:board_gamer_app/domain/repositories/auth_repository.dart';
-import 'package:board_gamer_app/presentation/screens/event_overview.dart';
 import 'package:board_gamer_app/themes/colors.dart';
 import 'package:flutter/material.dart';
 
+/// Login form. Navigation after a successful login is handled by
+/// the AuthWrapper, which listens to the auth state.
 class LoginWidget extends StatefulWidget {
-  final AuthRepository? repository;
-  const LoginWidget({super.key, this.repository});
+  final AuthRepository repository;
+
+  const LoginWidget({super.key, required this.repository});
 
   @override
   State<LoginWidget> createState() => _LoginWidgetState();
@@ -17,7 +20,7 @@ class _LoginWidgetState extends State<LoginWidget> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  bool successfulLogin = false;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -27,12 +30,13 @@ class _LoginWidgetState extends State<LoginWidget> {
   }
 
   String? validateEmail(String? value) {
-    if (value == null || value.isEmpty) {
-      return "Email darf nicht leer sein!";
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) {
+      return 'Email darf nicht leer sein!';
     }
     if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-        .hasMatch(value)) {
-      return "Verwendung einer ungültigen Email-Adresse";
+        .hasMatch(email)) {
+      return 'Verwendung einer ungültigen Email-Adresse';
     }
     return null;
   }
@@ -47,36 +51,30 @@ class _LoginWidgetState extends State<LoginWidget> {
     return null;
   }
 
-  Future<void> _handleFirebaseAuthentication(
-    String email,
-    String password,
-  ) async {
-    await widget.repository?.login(email, password);
-
-    if (!mounted) {
+  Future<void> _handleFirebaseLogin() async {
+    if (_isLoading || !_formKey.currentState!.validate()) {
       return;
     }
 
-    if (successfulLogin) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const EventOverviewScreen()),
+    setState(() => _isLoading = true);
+
+    try {
+      await widget.repository.login(
+        _emailController.text.trim(),
+        _passwordController.text,
       );
-    } else {
+    } on AuthException catch (e) {
+      if (!mounted) {
+        return;
+      }
       _passwordController.clear();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Login fehlgeschlagen!',
-            style: TextStyle(
-              fontFamily: "Archivo",
-              fontSize: 15,
-              fontWeight: FontWeight.w400,
-              height: 1.5,
-              color: BoardGameColors.buttonLabel,
-            ),
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('Failed Login')));
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -84,46 +82,41 @@ class _LoginWidgetState extends State<LoginWidget> {
   Widget build(BuildContext context) {
     return Form(
       key: _formKey,
-      child: Column(
-        children: [
-          TextFormField(
-            decoration: InputDecoration(
-              hintText: "Username",
-              labelText: "Username",
-              prefixIcon: Icon(Icons.mail),
+      child: AutofillGroup(
+        child: Column(
+          children: [
+            TextFormField(
+              decoration: InputDecoration(
+                hintText: 'E-Mail',
+                labelText: 'E-Mail',
+                prefixIcon: Icon(Icons.mail),
+              ),
+              controller: _emailController,
+              validator: validateEmail,
             ),
-            controller: _emailController,
-            validator: validateEmail,
-          ),
-          const SizedBox(height: 10),
-          TextFormField(
+            const SizedBox(height: 10),
+            TextFormField(
             decoration: InputDecoration(
               hintText: "Password",
               labelText: "Password",
-              prefixIcon: Icon(Icons.key),
+                prefixIcon: Icon(Icons.key),
+              ),
+              obscureText: true,
+              controller: _passwordController,
+              validator: validatePassword,
             ),
-            obscureText: true,
-            controller: _passwordController,
-            validator: validatePassword,
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () async {
-                if (_formKey.currentState!.validate()) {
-                  final email = _emailController.text;
-                  final password = _passwordController.text;
-
-                  _handleFirebaseAuthentication(email, password);
-                }
-              },
-              icon: const Icon(Icons.arrow_forward),
-              label: const Text("Anmelden"),
-              iconAlignment: .end,
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _isLoading ? null : _handleFirebaseLogin,
+                icon: const Icon(Icons.arrow_forward),
+                label: const Text('Anmelden'),
+                iconAlignment: .end,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

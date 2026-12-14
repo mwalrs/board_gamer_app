@@ -13,8 +13,9 @@ class AppTheme {
       scaffoldBackgroundColor: BoardGameColors.applicationColor,
       elevatedButtonTheme: BoardGameElevatedButtonTheme.elevatedButtonTheme(),
       textTheme: BoardGameTextTheme.customTextTheme(),
-      inputDecorationTheme: BoardGameInputDecorationTheme.inputDecorationThemeData(),
-      snackBarTheme: BoardGameSnackbarTheme.snackBarThemeData()
+      inputDecorationTheme:
+          BoardGameInputDecorationTheme.inputDecorationThemeData(),
+      snackBarTheme: BoardGameSnackbarTheme.snackBarThemeData(),
     );
   }
 }
