@@ -77,6 +77,15 @@ extension BoardGameTextThemeX on TextTheme {
         height: 1.5,
         color: BoardGameColors.defaultText,
       );
+  TextStyle get _baseLabelMedium =>
+      labelMedium ??
+      const TextStyle(
+        fontFamily: 'Archivo',
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
+        height: 1.2,
+        color: BoardGameColors.defaultText,
+      );
 
   TextStyle get bodyMediumBold =>
       _baseBodyMedium.copyWith(fontWeight: FontWeight.w700);
@@ -107,4 +116,7 @@ extension BoardGameTextThemeX on TextTheme {
 
   TextStyle get bodyMediumAccentDark =>
       _baseBodyMedium.copyWith(color: BoardGameColors.accent800);
+
+  TextStyle get labelMediumAccent =>
+      _baseLabelMedium.copyWith(color: BoardGameColors.accent700);
 }

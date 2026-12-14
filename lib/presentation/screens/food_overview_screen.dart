@@ -6,6 +6,8 @@ import '../../domain/entities/restaurant.dart';
 import '../../domain/usecases/food_submit_vote.dart';
 import '../../domain/usecases/food_save_restaurant.dart';
 import '../widgets/food/food_process_status_card.dart';
+import '../widgets/food/group_order_overview_section.dart';
+import 'food_group_order_screen.dart';
 import 'food_order_screen.dart';
 import 'food_voting_screen.dart';
 import 'host_restaurant_selection_screen.dart';
@@ -25,6 +27,8 @@ class FoodOverviewScreen extends StatelessWidget {
   final bool isCurrentUserHost;
   final SubmitFoodVoteUseCase? submitVoteUseCase;
   final SaveSelectedRestaurantUseCase? saveRestaurantUseCase;
+  final List<FoodOrder> groupOrders;
+  final DateTime? now;
 
   const FoodOverviewScreen({
     super.key,
@@ -42,6 +46,8 @@ class FoodOverviewScreen extends StatelessWidget {
     this.isCurrentUserHost = false,
     this.submitVoteUseCase,
     this.saveRestaurantUseCase,
+    this.groupOrders = const [],
+    this.now,
   });
 
   void _navigateToFoodVoting(BuildContext context) {
@@ -91,6 +97,23 @@ class FoodOverviewScreen extends StatelessWidget {
           restaurant: initialRestaurant,
           foodStatus: foodStatus,
           initialOrder: initialOrder,
+        ),
+      ),
+    );
+  }
+
+  void _navigateToGroupOrder(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => FoodGroupOrderScreen(
+          eventId: eventId,
+          hostName: hostName,
+          eventDateTime: eventDateTime,
+          foodStatus: foodStatus,
+          restaurant: initialRestaurant,
+          orders: groupOrders,
+          isCurrentUserHost: isCurrentUserHost,
+          now: now,
         ),
       ),
     );
@@ -204,11 +227,28 @@ class FoodOverviewScreen extends StatelessWidget {
                   style: textTheme.bodyMedium,
                 ),
                 trailing: const Icon(Icons.chevron_right),
-                enabled: false,
-                onTap: null,
+                enabled: true,
+                onTap: () => _navigateToGroupOrder(context),
               ),
             ),
           ],
+
+          // overview for all users with current orders
+          const SizedBox(height: 24),
+          Text(
+            'Sammelbestellung (Übersicht)',
+            style: textTheme.labelMedium,
+          ),
+          const SizedBox(height: 12),
+          GroupOrderOverviewSection(
+            orders: groupOrders,
+            hostName: hostName,
+            foodStatus: foodStatus,
+            restaurant: initialRestaurant,
+            eventDateTime: eventDateTime,
+            isCurrentUserHost: isCurrentUserHost,
+            now: now,
+          ),
         ],
       ),
     );
