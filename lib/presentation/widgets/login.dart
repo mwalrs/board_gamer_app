@@ -1,10 +1,11 @@
+import 'package:board_gamer_app/domain/repositories/auth_repository.dart';
 import 'package:board_gamer_app/presentation/screens/event_overview.dart';
 import 'package:board_gamer_app/themes/colors.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class LoginWidget extends StatefulWidget {
-  const LoginWidget({super.key});
+  final AuthRepository? repository;
+  const LoginWidget({super.key, this.repository});
 
   @override
   State<LoginWidget> createState() => _LoginWidgetState();
@@ -29,7 +30,8 @@ class _LoginWidgetState extends State<LoginWidget> {
     if (value == null || value.isEmpty) {
       return "Email darf nicht leer sein!";
     }
-    if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$').hasMatch(value)) {
+    if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+        .hasMatch(value)) {
       return "Verwendung einer ungültigen Email-Adresse";
     }
     return null;
@@ -49,27 +51,7 @@ class _LoginWidgetState extends State<LoginWidget> {
     String email,
     String password,
   ) async {
-    
-
-    try {
-
-      await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
-
-      if (FirebaseAuth.instance.currentUser != null) {
-        successfulLogin = true;
-      }
-
-      
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'user-not-found') {
-        debugPrint('No user found for that mail');
-      }
-      if (e.code == 'wrong-password') {
-        debugPrint('Wrong password or mail');
-      }
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    await widget.repository?.login(email, password);
 
     if (!mounted) {
       return;

@@ -4,7 +4,12 @@ import '../../../domain/repositories/auth_repository.dart';
 import 'package:flutter/material.dart';
 
 class AuthWrapper extends StatefulWidget {
-  const AuthWrapper({super.key});
+  final AuthRepository? repository;
+
+  const AuthWrapper({
+    super.key,
+    this.repository,
+  });
 
   @override
   State<AuthWrapper> createState() => _AuthWrapperState();
@@ -12,7 +17,6 @@ class AuthWrapper extends StatefulWidget {
 
 class _AuthWrapperState extends State<AuthWrapper> {
   bool? loggedIn;
-  final AuthRepository _authRepository;
 
   @override
   void initState() {
@@ -22,7 +26,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
   }
 
   Future<void> checkLoginStatus() async {
-    var authenticated = await isLoggedIn();
+    var authenticated = await widget.repository?.isLoggedIn();
 
     // checks if state is still available
     if (!mounted) {
