@@ -3,6 +3,7 @@ import '../../domain/entities/food_order.dart';
 import '../../domain/entities/restaurant.dart';
 import '../../themes/text_theme.dart';
 import '../widgets/food/group_order_overview_section.dart';
+import '../widgets/food/order_portal_button.dart';
 
 class FoodGroupOrderScreen extends StatelessWidget {
   final String eventId;
@@ -14,7 +15,6 @@ class FoodGroupOrderScreen extends StatelessWidget {
   final bool isCurrentUserHost;
   final DateTime? now;
   final Future<void> Function(String url)? onOpenPortalUrl;
-  final Future<void> Function()? onCompleteGroupOrder;
 
   const FoodGroupOrderScreen({
     super.key,
@@ -27,8 +27,14 @@ class FoodGroupOrderScreen extends StatelessWidget {
     this.isCurrentUserHost = true,
     this.now,
     this.onOpenPortalUrl,
-    this.onCompleteGroupOrder,
   });
+
+  bool get _isEveningNotExpired {
+    final currentTime = now ?? DateTime.now();
+    return currentTime.isBefore(eventDateTime);
+  }
+
+  bool get _canShowPortalButton => isCurrentUserHost && _isEveningNotExpired;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +83,7 @@ class FoodGroupOrderScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Multi-item cards, total billing, portal button, and delivery note
+                // Multi-item cards, total billing, and delivery note
                 GroupOrderOverviewSection(
                   orders: orders,
                   hostName: hostName,
@@ -85,6 +91,7 @@ class FoodGroupOrderScreen extends StatelessWidget {
                   restaurant: restaurant,
                   eventDateTime: eventDateTime,
                   isCurrentUserHost: isCurrentUserHost,
+                  showPortalButton: false,
                   now: now,
                   onOpenPortalUrl: onOpenPortalUrl,
                 ),
@@ -92,17 +99,14 @@ class FoodGroupOrderScreen extends StatelessWidget {
             ),
           ),
 
-          // Finish button for the host
-          if (isCurrentUserHost && foodStatus != 'completed')
+          // Fixed portal button at the bottom for the host (until event starts)
+          if (_canShowPortalButton)
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: onCompleteGroupOrder,
-                    child: const Text('Sammelbestellung abschließen'),
-                  ),
+                child: OrderPortalButton(
+                  restaurant: restaurant,
+                  onOpenPortalUrl: onOpenPortalUrl,
                 ),
               ),
             ),

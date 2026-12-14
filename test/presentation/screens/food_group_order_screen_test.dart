@@ -96,8 +96,7 @@ void main() {
 
         final portalButton = find.text('Bestellportal öffnen');
         expect(portalButton, findsOneWidget);
-        await tester.ensureVisible(portalButton);
-        await tester.pumpAndSettle();
+        expect(find.text('Sammelbestellung abschließen'), findsNothing);
         await tester.tap(portalButton);
         await tester.pump();
         expect(openedUrl, 'https://luigi-pizza.de/menue');
