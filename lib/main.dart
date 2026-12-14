@@ -1,4 +1,4 @@
-import 'package:board_gamer_app/auth/auth_wrapper.dart';
+import 'package:board_gamer_app/presentation/auth/auth_wrapper.dart';
 import 'package:board_gamer_app/themes/app_theme.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';

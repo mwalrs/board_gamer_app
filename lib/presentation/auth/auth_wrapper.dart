@@ -1,6 +1,6 @@
 import 'package:board_gamer_app/presentation/screens/login_screen.dart';
 import 'package:board_gamer_app/presentation/screens/event_overview.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../../../domain/repositories/auth_repository.dart';
 import 'package:flutter/material.dart';
 
 class AuthWrapper extends StatefulWidget {
@@ -11,7 +11,8 @@ class AuthWrapper extends StatefulWidget {
 }
 
 class _AuthWrapperState extends State<AuthWrapper> {
-  bool? isLoggedIn;
+  bool? loggedIn;
+  final AuthRepository _authRepository;
 
   @override
   void initState() {
@@ -21,17 +22,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
   }
 
   Future<void> checkLoginStatus() async {
-    var authenticated = false;
-
-    try {
-      FirebaseAuth.instance.authStateChanges().listen((User? user) {
-        if (user != null) {
-          authenticated = true;
-        }
-      });
-    } catch (e) {
-      debugPrint(e.toString());
-    }
+    var authenticated = await isLoggedIn();
 
     // checks if state is still available
     if (!mounted) {
@@ -39,13 +30,13 @@ class _AuthWrapperState extends State<AuthWrapper> {
     }
 
     setState(() {
-      isLoggedIn = authenticated;
+      loggedIn = authenticated;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (isLoggedIn == null || isLoggedIn == false) {
+    if (loggedIn == null || loggedIn == false) {
       return const LoginScreen();
     }
 
