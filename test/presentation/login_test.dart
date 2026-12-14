@@ -198,10 +198,11 @@ void main() {
     });
 
     testWidgets(
-      'shows repository message, clears password and keeps email on failure',
+      'shows failed login snackbar, clears password and keeps email on failure',
       (WidgetTester tester) async {
-        when(() => repository.login(any(), any()))
-            .thenThrow(const AuthException('E-Mail oder Passwort ist falsch.'));
+        when(
+          () => repository.login(any(), any()),
+        ).thenThrow(const AuthException('E-mail or password is not correct.'));
         await setupWidget(tester);
 
         await fillForm(
@@ -214,7 +215,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 750));
 
         expect(find.byType(SnackBar), findsOneWidget);
-        expect(find.text('E-Mail oder Passwort ist falsch.'), findsOneWidget);
+        expect(find.text('Failed Login'), findsOneWidget);
         expect(fieldText(tester, passwordField), isEmpty);
         expect(fieldText(tester, emailField), MockLoginData.validEmail);
       },

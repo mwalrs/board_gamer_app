@@ -51,7 +51,7 @@ void main() {
 
       expect(
         repository.login('nutzer1@example.com', 'Passwort123'),
-        throwsAuthException('E-Mail oder Passwort ist falsch.'),
+        throwsAuthException('E-mail or password is not correct.'),
       );
     });
 
@@ -62,7 +62,7 @@ void main() {
 
       expect(
         repository.login('nutzer1@example.com', 'Passwort123'),
-        throwsAuthException('Keine Internetverbindung.'),
+        throwsAuthException('No internet connection.'),
       );
     });
 
@@ -71,7 +71,7 @@ void main() {
 
       expect(
         repository.login('nutzer1@example.com', 'Passwort123'),
-        throwsAuthException('Login fehlgeschlagen.'),
+        throwsAuthException('Login failed.'),
       );
     });
 

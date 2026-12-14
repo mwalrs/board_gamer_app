@@ -96,14 +96,15 @@ class _LoginWidgetState extends State<LoginWidget> {
             ),
             const SizedBox(height: 10),
             TextFormField(
-            decoration: InputDecoration(
-              hintText: "Password",
-              labelText: "Password",
+              decoration: InputDecoration(
+                hintText: "Password",
+                labelText: "Password",
                 prefixIcon: Icon(Icons.key),
               ),
               obscureText: true,
               controller: _passwordController,
               validator: validatePassword,
+              onFieldSubmitted: (_) => _handleFirebaseLogin(),
             ),
             const SizedBox(height: 10),
             SizedBox(

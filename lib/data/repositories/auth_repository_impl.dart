@@ -35,13 +35,11 @@ class AuthRepositoryImpl implements AuthRepository {
   String _messageFor(String code) => switch (code) {
     'invalid-credential' ||
     'user-not-found' ||
-        'wrong-password' =>
-          'E-mail or password is not correct.',
-        'invalid-email' => 'Invalid mail.',
-        'user-disabled' => 'Account was disabled.',
-    'too-many-requests' =>
-          'Too many attempts. Wait a moment and try again.',
-        'network-request-failed' => 'No internet connection.',
-        _ => 'Login failed.',
+    'wrong-password' => 'E-mail or password is not correct.',
+    'invalid-email' => 'Invalid mail.',
+    'user-disabled' => 'Account was disabled.',
+    'too-many-requests' => 'Too many attempts. Wait a moment and try again.',
+    'network-request-failed' => 'No internet connection.',
+    _ => 'Login failed.',
   };
 }

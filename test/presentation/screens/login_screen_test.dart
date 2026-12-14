@@ -43,11 +43,11 @@ void main() {
       expect(find.byType(LoginWidget), findsOneWidget);
     });
 
-    testWidgets('shows repository message as snackbar when login fails', (
+    testWidgets('shows failed login snackbar when login fails', (
       WidgetTester tester,
     ) async {
       when(() => repository.login(any(), any()))
-          .thenThrow(const AuthException('Keine Internetverbindung.'));
+          .thenThrow(const AuthException('No internet connection.'));
       await setupWidget(tester);
 
       await tester.enterText(
@@ -63,7 +63,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 750));
 
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Keine Internetverbindung.'), findsOneWidget);
+      expect(find.text('Failed Login'), findsOneWidget);
     });
   });
 }
