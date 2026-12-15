@@ -198,5 +198,45 @@ void main() {
         expect(find.text('Bestellportal öffnen'), findsNothing);
       },
     );
+
+    testWidgets(
+      'completes group order in app and opens portal URL when host taps portal button',
+          (WidgetTester tester) async {
+        final eventTime = DateTime(2026, 12, 20, 19, 0);
+        var completedCalled = false;
+        String? openedUrl;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.theme(),
+            home: FoodGroupOrderScreen(
+              eventId: 'event_1',
+              hostName: 'Nutzer1',
+              eventDateTime: eventTime,
+              now: DateTime(2026, 12, 20, 18, 0),
+              foodStatus: 'in_progress',
+              restaurant: testRestaurant,
+              orders: sampleOrders,
+              isCurrentUserHost: true,
+              onCompleteGroupOrder: () async {
+                completedCalled = true;
+              },
+              onOpenPortalUrl: (url) async {
+                openedUrl = url;
+              },
+            ),
+          ),
+        );
+
+        expect(find.byType(OrderSubmittedNoticeCard), findsNothing);
+
+        await tester.tap(find.text('Bestellportal öffnen'));
+        await tester.pumpAndSettle();
+
+        expect(completedCalled, isTrue);
+        expect(openedUrl, 'https://luigi-pizza.de/menue');
+        expect(find.byType(OrderSubmittedNoticeCard), findsOneWidget);
+      },
+    );
   });
 }

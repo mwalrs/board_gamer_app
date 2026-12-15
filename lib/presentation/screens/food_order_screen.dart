@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../data/datasources/food_remote_data_source.dart';
+import '../../data/repositories/food_repository_impl.dart';
 import '../../domain/entities/food_order.dart';
 import '../../domain/entities/food_order_item.dart';
 import '../../domain/entities/restaurant.dart';
+import '../../domain/usecases/food_submit_order.dart';
 import '../../themes/colors.dart';
 import '../widgets/food/order_item_form_card.dart';
 import '../widgets/food/order_total_summary_card.dart';
@@ -39,6 +42,7 @@ class FoodOrderScreen extends StatefulWidget {
   final FoodOrder? initialOrder;
   final Future<void> Function(FoodOrder order)? onSaveOrder;
   final Future<void> Function(String url)? onOpenMenuUrl;
+  final SubmitFoodOrderUseCase? submitOrderUseCase;
 
   const FoodOrderScreen({
     super.key,
@@ -51,6 +55,7 @@ class FoodOrderScreen extends StatefulWidget {
     this.initialOrder,
     this.onSaveOrder,
     this.onOpenMenuUrl,
+    this.submitOrderUseCase,
   });
 
   @override
@@ -130,6 +135,9 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
     );
   }
 
+  SubmitFoodOrderUseCase get _submitOrderUseCase => widget.submitOrderUseCase ??
+    SubmitFoodOrderUseCase(FoodRepositoryImpl(FoodRemoteDataSource()));
+
   Future<void> _openMenu() async {
     final menuUrl = widget.restaurant?.menu.trim() ?? '';
     if (menuUrl.isEmpty) return;
@@ -171,17 +179,24 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
       );
     }).toList();
 
-    final order = FoodOrder(
-      id: widget.currentUserId,
-      userName: widget.currentUserName,
-      items: items,
-      totalPrice: _liveTotalPrice,
-    );
-
     setState(() => _isSaving = true);
     try {
+      late final FoodOrder savedOrder;
       if (widget.onSaveOrder != null) {
-        await widget.onSaveOrder!(order);
+        savedOrder = FoodOrder(
+          id: widget.currentUserId,
+          userName: widget.currentUserName,
+          items: items,
+          totalPrice: _liveTotalPrice,
+        );
+        await widget.onSaveOrder!(savedOrder);
+      } else {
+        savedOrder = await _submitOrderUseCase.execute(
+          eventId: widget.eventId,
+          userId: widget.currentUserId,
+          userName: widget.currentUserName,
+          items: items,
+        );
       }
 
       if (!mounted) return;
@@ -194,7 +209,21 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
           ),
         ),
       );
-      Navigator.of(context).pop(order);
+      Navigator.of(context).pop(savedOrder);
+    } on OrderAlreadyCompletedException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Die Bestellung wurde bereits abgeschlossen. Änderungen sind nicht mehr möglich.',
+          ),
+        ),
+      );
+    } on InvalidFoodOrderException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
