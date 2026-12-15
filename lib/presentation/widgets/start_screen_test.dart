@@ -1,8 +1,10 @@
-
-import 'package:board_gamer_app/presentation/widgets/rating/rating_display.dart';
+import 'package:board_gamer_app/presentation/widgets/rating/rating_submit_widget.dart';
 import 'package:flutter/material.dart';
 
-import '../../themes/colors.dart';
+import '../../domain/entities/rating_display.dart';
+import '../../domain/entities/rating_submit.dart';
+import '../../domain/repositories/rating_repository.dart';
+import '../../domain/usecases/rating_submit_usecase.dart';
 import '../../presentation/widgets/rating/average_ratings_display.dart';
 import '../../presentation/screens/delay_submit_screen.dart';
 import '../../presentation/widgets/food/food_action_notification_banner.dart';
@@ -18,6 +20,27 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../data/repositories/firestore_game_proposal_repository.dart';
 import '../../domain/usecases/game_proposal_usecases.dart';
 
+import '../screens/food_overview_screen.dart';
+import '../screens/food_voting_screen.dart';
+import 'game_selection/game_tie_notice_box.dart';
+
+
+enum TestWidget {
+  delaySubmitScreen,
+  foodOverviewScreen,
+  foodVotingScreen,
+  gameProposalScreen,
+  gameSelectionScreen,
+  gameTieScreen,
+  foodActionNotificationBanner,
+  foodProcessStatusCard,
+  votingReminderBanner,
+  eventNoticeBox,
+  gameTieNoticeBox,
+  averageRatingsDisplay,
+  ratingDisplayWidget,
+  ratingSubmitWidget,
+}
 
 class StartScreenTest extends StatelessWidget {
   const StartScreenTest({super.key});
@@ -32,7 +55,11 @@ class StartScreenTest extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+      return Container(
+      color: Colors.white,
+      width: double.infinity,
+      height: double.infinity,
+      child: switch (testWidget) {
 
     return switch (testWidget) {
       TestWidget.icon => Icon(
@@ -113,27 +140,17 @@ class StartScreenTest extends StatelessWidget {
       TestWidget.gameTieScreen => const GameTieScreen(tiedGames: _games, hostName: 'Alex',
       ),
 
-    };
   }
 }
 
-enum TestWidget {
-  icon,
-  title,
-  divider,
-  description,
-  button,
-  averageRatingsDisplay,
-  delaySubmitScreen,
-  ratingDisplay,
-  cuisineRadioList,
-  foodActionNotificationBanner,
-  foodProcessStatusCard,
-  votingReminderBanner,
-  eventNoticeBox,
-  ratingDisplayWidget,
-  ratingSubmitWidget,
-  gameProposalScreen,
-  gameSelectionScreen,
-  gameTieScreen,
+class FakeRatingRepository implements RatingRepository {
+  @override
+  Future<void> saveRating(RatingSubmit rating) async {
+
+  }
+
+  @override
+  Future<List<RatingDisplay>> getRatings(String eventId) async {
+    return [];
+  }
 }
