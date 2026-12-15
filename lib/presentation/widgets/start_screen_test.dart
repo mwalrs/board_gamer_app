@@ -16,6 +16,9 @@ import '../../presentation/screens/game_proposal_screen.dart';
 import '../../presentation/screens/game_selection_screen.dart';
 import '../../presentation/screens/game_tie_screen.dart';
 import 'package:board_gamer_app/domain/entities/game_proposal.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../data/repositories/firestore_game_proposal_repository.dart';
+import '../../domain/usecases/game_proposal_usecases.dart';
 
 import '../screens/food_overview_screen.dart';
 import '../screens/food_voting_screen.dart';
@@ -45,14 +48,14 @@ class StartScreenTest extends StatelessWidget {
   static const testWidget = TestWidget.ratingDisplayWidget;
 
   static const _games = [
-  GameProposal(id: '1', name: 'Catan', suggestedBy: 'anna', voterIds: ['anna']),
-  GameProposal(id: '2', name: 'Carcassonne', suggestedBy: 'ben', voterIds: ['ben']),
-  GameProposal(id: '3', name: 'Heroquest', suggestedBy: 'cem', voterIds: ['cem']),
+    GameProposal(id: '1', name: 'Catan', suggestedBy: 'anna', voterIds: ['anna']),
+    GameProposal(id: '2', name: 'Carcassonne', suggestedBy: 'ben', voterIds: ['ben']),
+    GameProposal(id: '3', name: 'Heroquest', suggestedBy: 'cem', voterIds: ['cem']),
   ];
 
   @override
   Widget build(BuildContext context) {
-      return Container(
+    return Container(
       color: Colors.white,
       width: double.infinity,
       height: double.infinity,
@@ -82,7 +85,14 @@ class StartScreenTest extends StatelessWidget {
           initialSelectedCuisine: null,
           submitVoteUseCase: null,
         ),
-        TestWidget.gameProposalScreen => const GameProposalScreen(),
+        TestWidget.gameProposalScreen => GameProposalScreen(
+          //Firestore
+          usecases: GameProposalUsecases(
+            FirestoreGameProposalRepository(FirebaseFirestore.instance),
+          ),
+          eventId: 'testEvent', // Testwert
+          userId: 'testUser', // Testwert
+        ),
         TestWidget.gameSelectionScreen => const GameSelectionScreen(games: _games),
         TestWidget.gameTieScreen => const GameTieScreen(tiedGames: _games, hostName: 'Alex'),
         TestWidget.foodActionNotificationBanner =>
