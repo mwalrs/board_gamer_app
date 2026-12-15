@@ -1,36 +1,34 @@
-import 'package:board_gamer_app/presentation/widgets/start_screen.dart';
-import 'package:board_gamer_app/presentation/widgets/start_screen_test.dart';
+import 'package:board_gamer_app/data/repositories/auth_repository_impl.dart';
+import 'package:board_gamer_app/domain/repositories/auth_repository.dart';
+import 'package:board_gamer_app/presentation/auth/auth_wrapper.dart';
 import 'package:board_gamer_app/themes/app_theme.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'firebase_options.dart';
 
-const bool useTestScreen = true; // Remove once the event detail screen is implemented.
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   debugPrint('Firebase successfully initialized!');
 
-  runApp(const MyApp());
+  runApp(MyApp(authRepository: AuthRepositoryImpl()));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final AuthRepository authRepository;
 
+  const MyApp({super.key, required this.authRepository});
+
+  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Board Gamer App',
       theme: AppTheme.theme(),
-      home: useTestScreen
-          ? const StartScreenTest()  // Remove once the event detail screen is implemented.
-          : const StartScreen(),
+      home: AuthWrapper(repository: authRepository),
     );
   }
 }
