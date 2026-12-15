@@ -45,100 +45,108 @@ enum TestWidget {
 class StartScreenTest extends StatelessWidget {
   const StartScreenTest({super.key});
 
-  static const testWidget = TestWidget.gameProposalScreen;
+  static const testWidget = TestWidget.ratingDisplayWidget;
 
   static const _games = [
-  GameProposal(id: '1', name: 'Catan', suggestedBy: 'anna', voterIds: ['anna']),
-  GameProposal(id: '2', name: 'Carcassonne', suggestedBy: 'ben', voterIds: ['ben']),
-  GameProposal(id: '3', name: 'Heroquest', suggestedBy: 'cem', voterIds: ['cem']),
+    GameProposal(id: '1', name: 'Catan', suggestedBy: 'anna', voterIds: ['anna']),
+    GameProposal(id: '2', name: 'Carcassonne', suggestedBy: 'ben', voterIds: ['ben']),
+    GameProposal(id: '3', name: 'Heroquest', suggestedBy: 'cem', voterIds: ['cem']),
   ];
 
   @override
   Widget build(BuildContext context) {
-      return Container(
+    return Container(
       color: Colors.white,
       width: double.infinity,
       height: double.infinity,
       child: switch (testWidget) {
 
-    return switch (testWidget) {
-      TestWidget.icon => Icon(
-        Icons.casino,
-        size: 100,
-        color: BoardGameColors.accent500,
-      ),
-      TestWidget.title => Text(
-        'Board Gamer',
-        style: textTheme.displayMedium,
-        textAlign: TextAlign.center,
-      ),
-      TestWidget.divider => Divider(
-        height: 2,
-        thickness: 2,
-        color: BoardGameColors.divider,
-      ),
-      TestWidget.description => Text(
-        'Wir erinnern dich 15 Minuten vor jedem Spieleabend - auch wenn die App zu ist.',
-        style: textTheme.bodyMedium,
-        textAlign: TextAlign.center,
-      ),
-      TestWidget.button => ElevatedButton.icon(
-        onPressed: () {},
-        icon: const Icon(Icons.arrow_forward),
-        label: const Text("Los geht's"),
-        iconAlignment: IconAlignment.end,
-      ),
-      TestWidget.averageRatingsDisplay => const AverageRatingsDisplay(
-        averageHost: 4.5,
-        hostReviewCount: 12,
-        averageFood: 4.0,
-        foodReviewCount: 10,
-        averageEvening: 3.5,
-        eveningReviewCount: 8,
-      ),
-      TestWidget.delaySubmitScreen => const DelaySubmitScreen(
-        eventId: 'test_event_123',
-        currentUserId: 'test_user_123',
-      ),
-      TestWidget.ratingDisplay => const RatingDisplay(
-        averageRating: 4.5,
-        reviewCount: 12,
-      ),
-      TestWidget.ratingDisplayWidget => const RatingDisplayWidget(
-        averageRating: 4.5,
-        reviewCount: 12,
-      ),
-      TestWidget.ratingSubmitWidget => throw UnimplementedError(
-        'RatingSubmitWidget benötigt einen RatingSubmitUseCase.',
-      ),
-      TestWidget.cuisineRadioList => throw UnimplementedError(
-        'CuisineRadioList benötigt selectedCuisine und onChanged.',
-      ),
-      TestWidget.foodActionNotificationBanner => FoodActionNotificationBanner(
-        eventDateTime: DateTime(2026, 12, 7, 18, 30),
-        foodStatus: 'pending',
-        isCurrentUserHost: false,
-        hasCurrentUserVoted: false,
-      ),
-      TestWidget.foodProcessStatusCard => const FoodProcessStatusCard(
-        foodStatus: 'pending',
-        hostName: 'Alex',
-      ),
-      TestWidget.votingReminderBanner => const VotingReminderBanner(
-        hostName: 'Alex',
-      ),
-      TestWidget.eventNoticeBox => const EventNoticeBox(),
-      TestWidget.gameProposalScreen => GameProposalScreen(
-        //Firestore
-        usecases: GameProposalUsecases(
-          FirestoreGameProposalRepository(FirebaseFirestore.instance),
+        TestWidget.delaySubmitScreen => const DelaySubmitScreen(
+          eventId: 'test_event_123',
+          currentUserId: 'test_user_123',
         ),
-        eventId: 'testEvent', // Testwert
-        userId: 'testUser', // Testwert
-      ),
-      TestWidget.gameSelectionScreen => const GameSelectionScreen(games: _games),
-      TestWidget.gameTieScreen => const GameTieScreen(tiedGames: _games, hostName: 'Alex',
-      ),
+        TestWidget.foodOverviewScreen => FoodOverviewScreen(
+          eventId: 'test-event-id',
+          currentUserId: 'test-user-id',
+          eventDateTime: DateTime(2026, 12, 10, 18, 0),
+          hostName: 'Test Host',
+          foodStatus: 'pending',
+          selectedRestaurantName: null,
+          isVotingOpen: true,
+          isCurrentUserHost: false,
+          submitVoteUseCase: null,
+        ),
+        TestWidget.foodVotingScreen => FoodVotingScreen(
+          eventId: 'test-event-id',
+          currentUserId: 'test-user-id',
+          eventDateTime: DateTime(2026, 12, 10, 18, 0),
+          hostName: 'Test Host',
+          deadlineText: null,
+          initialSelectedCuisine: null,
+          submitVoteUseCase: null,
+        ),
+        TestWidget.gameProposalScreen => GameProposalScreen(
+          //Firestore
+          usecases: GameProposalUsecases(
+            FirestoreGameProposalRepository(FirebaseFirestore.instance),
+          ),
+          eventId: 'testEvent', // Testwert
+          userId: 'testUser', // Testwert
+        ),
+        TestWidget.gameSelectionScreen => const GameSelectionScreen(games: _games),
+        TestWidget.gameTieScreen => const GameTieScreen(tiedGames: _games, hostName: 'Alex'),
+        TestWidget.foodActionNotificationBanner =>
+            FoodActionNotificationBanner(
+              eventDateTime: DateTime.now().subtract(const Duration(hours: 3)),
+              foodStatus: 'pending',
+              isCurrentUserHost: true,
+              hasCurrentUserVoted: false,
+            ),
+        TestWidget.foodProcessStatusCard => const FoodProcessStatusCard(
+          foodStatus: 'pending',
+          hostName: 'Alex',
+        ),
+        TestWidget.votingReminderBanner => const VotingReminderBanner(
+          hostName: 'Alex',
+        ),
+        TestWidget.eventNoticeBox => const EventNoticeBox(),
+        TestWidget.gameTieNoticeBox => GameTieNoticeBox(
+          tiedGames: const [
+            GameProposal(
+              id: '1',
+              name: 'Catan',
+              suggestedBy: 'Anna',
+              voterIds: ['Anna', 'Ben'],
+            ),
+            GameProposal(
+              id: '2',
+              name: 'Carcassonne',
+              suggestedBy: 'Ben',
+              voterIds: ['Anna', 'Ben'],
+            ),
+          ],
+        ),
+        TestWidget.averageRatingsDisplay => const AverageRatingsDisplay(
+          averageHost: 4.5,
+          hostReviewCount: 12,
+          averageFood: 4.0,
+          foodReviewCount: 10,
+          averageEvening: 3.5,
+          eveningReviewCount: 8,
+        ),
+        TestWidget.ratingDisplayWidget => const RatingDisplayWidget(
+          averageRating: 4.5,
+          reviewCount: 12,
+        ),
+        TestWidget.ratingSubmitWidget => RatingSubmitWidget(
+          eventId: 'test-event-id',
+          reviewerId: 'test-user-id',
+          submitRatingUseCase: RatingSubmitUseCase(
+            FakeRatingRepository(),
+          ),
+        ),
+      },
+    );
 
   }
 }
