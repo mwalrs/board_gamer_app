@@ -1,3 +1,4 @@
+import '../entities/game_proposal.dart';
 import '../repositories/game_proposal_repository.dart';
 import 'game_proposal_usecases.dart'; // wegen GameProposalException
 
@@ -5,6 +6,13 @@ class GameVotingUsecases {
   final GameProposalRepository repository;
 
   const GameVotingUsecases(this.repository);
+
+  // Hat die Person ihre Stimme fuer ein Spiel von anderen schon abgegeben?
+  bool hasVoted(List<GameProposal> proposals, String userId) {
+    return proposals.any(
+          (p) => p.suggestedBy != userId && p.voterIds.contains(userId),
+    );
+  }
 
   Future<void> vote({
     required String eventId,
@@ -28,10 +36,7 @@ class GameVotingUsecases {
     }
 
     //noch Stimme uebrig?
-    final hasVoted = proposals.any(
-      (p) => p.suggestedBy != userId && p.voterIds.contains(userId),
-    );
-    if (hasVoted) {
+    if (hasVoted(proposals, userId)) {
       throw const GameProposalException('Du hast bereits abgestimmt');
     }
 

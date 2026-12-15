@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/game_proposal.dart';
+import '../../domain/usecases/game_proposal_usecases.dart'; // GameProposalException
+import '../../domain/usecases/game_voting_usecases.dart';
 import '../widgets/game_selection/event_notice_box.dart';
 import '../widgets/game_selection/game_selection_list.dart';
 import 'package:board_gamer_app/themes/colors.dart';
 
 class GameSelectionScreen extends StatefulWidget {
   final List<GameProposal> games;
+  final GameVotingUsecases usecases;
+  final String eventId;
+  final String userId;
   final bool isVotingOpen;
 
   const GameSelectionScreen({
     super.key,
     required this.games,
+    required this.usecases,
+    required this.eventId,
+    required this.userId,
     this.isVotingOpen = true,
   });
 
@@ -20,17 +28,46 @@ class GameSelectionScreen extends StatefulWidget {
 
 class _GameSelectionScreenState extends State<GameSelectionScreen> {
   String? _selectedGameId;
-  bool _hasVoted = false;
+  late bool _hasVoted;
+  String? _fehler;
 
-  void _onSavePressed() {
+  @override
+  void initState() {
+    super.initState();
+    // Hat die Person schon abgestimmt? (aus den Daten)
+    _hasVoted = widget.usecases.hasVoted(widget.games, widget.userId);
+  }
+
+  Future<void> _onSavePressed() async {
     if (_selectedGameId == null) return;
 
     final selectedGame =
     widget.games.firstWhere((game) => game.id == _selectedGameId);
 
-    setState(() => _hasVoted = true);
+    try {
+      await widget.usecases.vote(
+        eventId: widget.eventId,
+        userId: widget.userId,
+        proposalId: selectedGame.id,
+      );
+    } on GameProposalException catch (e) {
+      if (!mounted) return;
+      setState(() => _fehler = e.message);
+      return;
+    } catch (_) {
+      // alle anderen Fehler, zum Beispiel Firestore oder kein Netz
+      if (!mounted) return;
+      setState(() =>
+      _fehler = 'Speichern fehlgeschlagen. Bitte versuche es erneut.');
+      return;
+    }
 
-    // Platzhalter Feedback (Firestore Logik kommt spaeter)
+    if (!mounted) return;
+    setState(() {
+      _hasVoted = true;
+      _fehler = null;
+    });
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Stimme für „${selectedGame.name}“ abgegeben.')),
     );
@@ -72,10 +109,20 @@ class _GameSelectionScreenState extends State<GameSelectionScreen> {
                   games: widget.games,
                   selectedGameId: _selectedGameId,
                   enabled: canVote,
+                  currentUserId: widget.userId,
                   onChanged: (String? value) {
                     setState(() => _selectedGameId = value);
                   },
                 ),
+                if (_fehler != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _fehler!,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 4),
                 Text(
                   'Nach dem Speichern ist die Stimmabgabe endgültig '

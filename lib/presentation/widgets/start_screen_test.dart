@@ -23,6 +23,7 @@ import '../../domain/usecases/game_proposal_usecases.dart';
 import '../screens/food_overview_screen.dart';
 import '../screens/food_voting_screen.dart';
 import 'game_selection/game_tie_notice_box.dart';
+import '../../domain/usecases/game_voting_usecases.dart';
 
 
 enum TestWidget {
@@ -45,7 +46,7 @@ enum TestWidget {
 class StartScreenTest extends StatelessWidget {
   const StartScreenTest({super.key});
 
-  static const testWidget = TestWidget.ratingDisplayWidget;
+  static const testWidget = TestWidget.gameSelectionScreen;
 
   static const _games = [
     GameProposal(id: '1', name: 'Catan', suggestedBy: 'anna', voterIds: ['anna']),
@@ -93,7 +94,11 @@ class StartScreenTest extends StatelessWidget {
           eventId: 'testEvent', // Testwert
           userId: 'testUser', // Testwert
         ),
-        TestWidget.gameSelectionScreen => const GameSelectionScreen(games: _games),
+        TestWidget.gameSelectionScreen => GameSelectionScreen(games: _games, usecases: GameVotingUsecases(FirestoreGameProposalRepository(FirebaseFirestore.instance),
+        ),
+        eventId: 'testEvent', //Testwert
+        userId: 'testUser', //Testwert
+        ),
         TestWidget.gameTieScreen => const GameTieScreen(tiedGames: _games, hostName: 'Alex'),
         TestWidget.foodActionNotificationBanner =>
             FoodActionNotificationBanner(
