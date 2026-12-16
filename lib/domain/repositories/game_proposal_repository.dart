@@ -11,4 +11,10 @@ abstract class GameProposalRepository {
         required String suggestedBy,
         required List<String> voterIds,
       });
+  //Stimme des Users fuer einen Vorschlag hinzufuegen
+  Future<void> addVote(
+      String eventId,
+      String proposalId, {
+        required String userId,
+  });
 }
