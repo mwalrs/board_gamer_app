@@ -22,6 +22,7 @@ import '../../domain/usecases/game_proposal_usecases.dart';
 
 import '../screens/food_overview_screen.dart';
 import '../screens/food_voting_screen.dart';
+import 'delay/delay_display_widget.dart';
 import 'game_selection/game_tie_notice_box.dart';
 
 
@@ -40,12 +41,13 @@ enum TestWidget {
   averageRatingsDisplay,
   ratingDisplayWidget,
   ratingSubmitWidget,
+  delayDisplayWidget,
 }
 
 class StartScreenTest extends StatelessWidget {
   const StartScreenTest({super.key});
 
-  static const testWidget = TestWidget.ratingDisplayWidget;
+  static const testWidget = TestWidget.delayDisplayWidget;
 
   static const _games = [
     GameProposal(id: '1', name: 'Catan', suggestedBy: 'anna', voterIds: ['anna']),
@@ -144,6 +146,9 @@ class StartScreenTest extends StatelessWidget {
           submitRatingUseCase: RatingSubmitUseCase(
             FakeRatingRepository(),
           ),
+        ),
+        TestWidget.delayDisplayWidget => DelayNoticeList(
+          eventId: "test_event_123",
         ),
       },
     );
