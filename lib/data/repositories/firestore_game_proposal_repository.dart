@@ -38,4 +38,16 @@ class FirestoreGameProposalRepository implements GameProposalRepository {
 
     await docRef.set(model.toFirestore());
   }
+
+  //Firestore
+  @override
+  Future<void> addVote(
+      String eventId,
+      String proposalId, {
+        required String userId,
+      }) async {
+    await _proposals(eventId).doc(proposalId).update({
+      'voterIds': FieldValue.arrayUnion([userId]),
+    });
+  }
 }
