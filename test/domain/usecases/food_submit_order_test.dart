@@ -31,7 +31,7 @@ void main() {
       when(() => mockRepository.saveOrder(
         eventId: any(named: 'eventId'),
         order: any(named: 'order'),
-      )).thenAnswer((_) async {});
+      )).thenAnswer((invocation) async => invocation.namedArguments[#order] as FoodOrder);
 
       // ACT
       final savedOrder = await useCase.execute(
@@ -101,7 +101,7 @@ void main() {
       when(() => mockRepository.saveOrder(
             eventId: any(named: 'eventId'),
             order: any(named: 'order'),
-          )).thenAnswer((_) async {});
+          )).thenAnswer((invocation) async => invocation.namedArguments[#order] as FoodOrder);
 
       // Klassischer Gleitkomma-Fall: 0.10 + 0.20 + 11.99 + 4.21 = 16.50
       final savedOrder = await useCase.execute(
@@ -132,7 +132,7 @@ void main() {
       when(() => mockRepository.saveOrder(
             eventId: any(named: 'eventId'),
             order: any(named: 'order'),
-          )).thenAnswer((_) async {});
+          )).thenAnswer((invocation) async => invocation.namedArguments[#order] as FoodOrder);
 
       final fiveItems = List.generate(
         5,
@@ -230,6 +230,75 @@ void main() {
             eventId: any(named: 'eventId'),
             order: any(named: 'order'),
           ));
+    });
+
+    test('should validate dish names properly', () {
+      expect(SubmitFoodOrderUseCase.validateDish(null), isNotNull);
+      expect(SubmitFoodOrderUseCase.validateDish(''), isNotNull);
+      expect(SubmitFoodOrderUseCase.validateDish('   '), isNotNull);
+      expect(SubmitFoodOrderUseCase.validateDish('Pizza Diavolo'), isNull);
+    });
+
+    test('should fallback empty userName to Spieler and return persisted order ID from repository', () async {
+      when(() => mockRepository.getFoodStatus('event_1'))
+          .thenAnswer((_) async => TaskStatus.inProgress);
+      when(() => mockRepository.saveOrder(
+            eventId: any(named: 'eventId'),
+            order: any(named: 'order'),
+          )).thenAnswer((invocation) async {
+        final passed = invocation.namedArguments[#order] as FoodOrder;
+        return FoodOrder(
+          id: 'firebase_auth_uid_99',
+          userName: passed.userName,
+          items: passed.items,
+          totalPrice: passed.totalPrice,
+        );
+      });
+
+      final savedOrder = await useCase.execute(
+        eventId: 'event_1',
+        userId: 'local_user_id',
+        userName: '   ',
+        items: const [FoodOrderItem(dish: 'Salat', price: 7.50)],
+      );
+
+      expect(savedOrder.id, 'firebase_auth_uid_99');
+      expect(savedOrder.userName, 'Spieler');
+      expect(savedOrder.totalPrice, 7.50);
+    });
+
+    test('should allow repeated edits and overwrites while foodStatus remains inProgress', () async {
+      when(() => mockRepository.getFoodStatus('event_1'))
+          .thenAnswer((_) async => TaskStatus.inProgress);
+      when(() => mockRepository.saveOrder(
+            eventId: any(named: 'eventId'),
+            order: any(named: 'order'),
+          )).thenAnswer((invocation) async => invocation.namedArguments[#order] as FoodOrder);
+
+      final firstSave = await useCase.execute(
+        eventId: 'event_1',
+        userId: 'user_2',
+        userName: 'Nutzer2',
+        items: const [FoodOrderItem(dish: 'Pizza Margherita', price: 9.50)],
+      );
+
+      final updatedSave = await useCase.execute(
+        eventId: 'event_1',
+        userId: 'user_2',
+        userName: 'Nutzer2',
+        items: const [
+          FoodOrderItem(dish: 'Pizza Diavolo', price: 11.50),
+          FoodOrderItem(dish: 'Cola', price: 2.50),
+        ],
+      );
+
+      expect(firstSave.totalPrice, 9.50);
+      expect(updatedSave.items.length, 2);
+      expect(updatedSave.totalPrice, 14.00);
+      verify(() => mockRepository.saveOrder(
+            eventId: 'event_1',
+            order: any(named: 'order'),
+          )).called(2);
     });
   });
 }

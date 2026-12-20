@@ -332,5 +332,170 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'unlocks form in realtime when status transitions from pending to inProgress',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 3000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final mockRepo = _MockFoodRepository();
+        final statusController = StreamController<TaskStatus>();
+        addTearDown(statusController.close);
+
+        when(() => mockRepo.watchFoodStatus('event_1'))
+            .thenAnswer((_) => statusController.stream);
+        when(() => mockRepo.getOrderForCurrentUser('event_1'))
+            .thenAnswer((_) async => null);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.theme(),
+            home: FoodOrderScreen(
+              eventId: 'event_1',
+              currentUserId: 'user_2',
+              currentUserName: 'Nutzer2',
+              hostName: 'Nutzer1',
+              restaurant: testRestaurant,
+              foodStatus: TaskStatus.pending,
+              submitOrderUseCase: SubmitFoodOrderUseCase(mockRepo),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Der Host hat noch kein Restaurant freigegeben.'),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Bestellung speichern'),
+          ).onPressed,
+          isNull,
+        );
+
+        statusController.add(TaskStatus.inProgress);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Der Host hat noch kein Restaurant freigegeben.'),
+          findsNothing,
+        );
+        expect(
+          tester.widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Bestellung speichern'),
+          ).onPressed,
+          isNotNull,
+        );
+      },
+    );
+
+    testWidgets(
+      'locks screen and shows snackbar if OrderAlreadyCompletedException occurs during save',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 3000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final mockRepo = _MockFoodRepository();
+        final statusController = StreamController<TaskStatus>();
+        addTearDown(statusController.close);
+
+        when(() => mockRepo.watchFoodStatus('event_1'))
+            .thenAnswer((_) => statusController.stream);
+        when(() => mockRepo.getOrderForCurrentUser('event_1'))
+            .thenAnswer((_) async => null);
+        when(() => mockRepo.getFoodStatus('event_1'))
+            .thenAnswer((_) async => TaskStatus.completed);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.theme(),
+            home: FoodOrderScreen(
+              eventId: 'event_1',
+              currentUserId: 'user_2',
+              currentUserName: 'Nutzer2',
+              hostName: 'Nutzer1',
+              restaurant: testRestaurant,
+              foodStatus: TaskStatus.inProgress,
+              submitOrderUseCase: SubmitFoodOrderUseCase(mockRepo),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Bestellung speichern'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Die Bestellung wurde bereits abgeschlossen. Änderungen sind nicht mehr möglich.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Bestellung speichern'),
+          ).onPressed,
+          isNull,
+        );
+      },
+    );
+
+    testWidgets(
+      'does not leak validation error from deleted item to remaining item',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 3000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.theme(),
+            home: FoodOrderScreen(
+              eventId: 'event_1',
+              currentUserId: 'user_2',
+              currentUserName: 'Nutzer2',
+              hostName: 'Nutzer1',
+              restaurant: testRestaurant,
+              onSaveOrder: (_) async {},
+            ),
+          ),
+        );
+
+        // Add two items: item 1 invalid, item 2 valid
+        await tester.tap(find.text('Artikel hinzufügen (0/5)'));
+        await tester.pump();
+        await tester.tap(find.text('Weiteren Artikel hinzufügen (1/5)'));
+        await tester.pump();
+
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Gericht & Nummer').at(1),
+          'Pizza Salami',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Einzelpreis (€)').at(1),
+          '10,50',
+        );
+
+        // Trigger validation error on item 1
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Bestellung speichern'));
+        await tester.pump();
+        expect(find.text('Bitte Gericht oder Artikelnummer eingeben.'), findsOneWidget);
+
+        // Delete item 1 -> item 2 must remain clean without item 1's validation error
+        await tester.tap(find.byIcon(Icons.delete_outline).first);
+        await tester.pump();
+
+        expect(find.byType(OrderItemFormCard), findsOneWidget);
+        expect(find.text('Pizza Salami'), findsOneWidget);
+        expect(find.text('Bitte Gericht oder Artikelnummer eingeben.'), findsNothing);
+      },
+    );
   });
 }

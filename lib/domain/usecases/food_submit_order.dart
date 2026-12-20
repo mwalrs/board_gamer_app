@@ -112,7 +112,6 @@ class SubmitFoodOrderUseCase {
       totalPrice: totalPrice,
     );
 
-    await _repository.saveOrder(eventId: eventId, order: order);
-    return order;
+    return _repository.saveOrder(eventId: eventId, order: order);
   }
 }

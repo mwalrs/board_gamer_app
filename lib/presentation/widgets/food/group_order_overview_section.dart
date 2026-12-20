@@ -16,7 +16,9 @@ class GroupOrderOverviewSection extends StatelessWidget {
   final DateTime eventDateTime;
   final bool isCurrentUserHost;
   final bool showPortalButton;
+  final bool isPortalLoading;
   final DateTime? now;
+  final Future<bool> Function()? onBeforeOpenPortal;
   final Future<void> Function(String url)? onOpenPortalUrl;
 
   const GroupOrderOverviewSection({
@@ -27,8 +29,10 @@ class GroupOrderOverviewSection extends StatelessWidget {
     required this.eventDateTime,
     this.restaurant,
     this.isCurrentUserHost = false,
-    this.showPortalButton = true,
+    this.showPortalButton = false,
+    this.isPortalLoading = false,
     this.now,
+    this.onBeforeOpenPortal,
     this.onOpenPortalUrl,
   });
 
@@ -82,6 +86,8 @@ class GroupOrderOverviewSection extends StatelessWidget {
           const SizedBox(height: 16),
           OrderPortalButton(
             restaurant: restaurant,
+            isLoading: isPortalLoading,
+            onBeforeOpenPortal: onBeforeOpenPortal,
             onOpenPortalUrl: onOpenPortalUrl,
           ),
         ],

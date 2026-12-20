@@ -34,8 +34,9 @@ abstract class FoodRepository {
   /// Watches the current foodStatus for an event in realtime
   Stream<TaskStatus> watchFoodStatus(String eventId);
 
-  /// Saves or updates a user's food order (blocked if foodStatus is completed)
-  Future<void> saveOrder({
+  /// Saves or updates a user's food order (blocked if foodStatus is not inProgress)
+  /// and returns the persisted order (including its resolved document ID).
+  Future<FoodOrder> saveOrder({
     required String eventId,
     required FoodOrder order,
   });

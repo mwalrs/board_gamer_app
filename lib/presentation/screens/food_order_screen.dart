@@ -34,7 +34,7 @@ class _OrderItemControllers {
 }
 
 class FoodOrderScreen extends StatefulWidget {
-  static const int maxItems = 5;
+  static const int maxItems = SubmitFoodOrderUseCase.maxItemsPerOrder;
 
   final String eventId;
   final String currentUserId;
@@ -100,6 +100,14 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
     if (widget.submitOrderUseCase != null || widget.onSaveOrder == null) {
       _subscribeToFoodStatus();
       _loadExistingOrderIfNeeded();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant FoodOrderScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.foodStatus != widget.foodStatus) {
+      _currentFoodStatus = widget.foodStatus;
     }
   }
 
@@ -279,6 +287,9 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
       );
     } on OrderPhaseNotOpenException catch (e) {
       if (!mounted) return;
+      setState(() {
+        _currentFoodStatus = TaskStatus.pending;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message)),
       );
@@ -413,6 +424,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
                   ...List.generate(_itemControllers.length, (index) {
                     final controllers = _itemControllers[index];
                     return OrderItemFormCard(
+                      key: ObjectKey(controllers),
                       index: index,
                       dishController: controllers.dish,
                       priceController: controllers.price,

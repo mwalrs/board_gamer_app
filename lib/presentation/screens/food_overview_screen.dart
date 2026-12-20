@@ -252,6 +252,7 @@ class FoodOverviewScreen extends StatelessWidget {
             restaurant: initialRestaurant,
             eventDateTime: eventDateTime,
             isCurrentUserHost: isCurrentUserHost,
+            showPortalButton: false,
             now: now,
           ),
         ],

@@ -6,6 +6,7 @@ import 'package:board_gamer_app/domain/entities/restaurant.dart';
 import 'package:board_gamer_app/domain/entities/task_status.dart';
 import 'package:board_gamer_app/presentation/screens/food_group_order_screen.dart';
 import 'package:board_gamer_app/presentation/screens/food_overview_screen.dart';
+import 'package:board_gamer_app/presentation/widgets/food/group_order_overview_section.dart';
 import 'package:board_gamer_app/presentation/widgets/food/group_order_total_card.dart';
 import 'package:board_gamer_app/presentation/widgets/food/multi_item_order_card.dart';
 import 'package:board_gamer_app/presentation/widgets/food/order_submitted_notice_card.dart';
@@ -237,6 +238,77 @@ void main() {
         expect(completedCalled, isTrue);
         expect(openedUrl, 'https://luigi-pizza.de/menue');
         expect(find.byType(OrderSubmittedNoticeCard), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'does not render unguarded portal button in FoodOverviewScreen even for host',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 3000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.theme(),
+            home: FoodOverviewScreen(
+              eventId: 'event_1',
+              currentUserId: 'host_1',
+              eventDateTime: DateTime(2026, 12, 20, 19, 0),
+              now: DateTime(2026, 12, 20, 18, 0),
+              hostName: 'Nutzer1',
+              foodStatus: TaskStatus.inProgress,
+              initialRestaurant: testRestaurant,
+              groupOrders: sampleOrders,
+              isCurrentUserHost: true,
+            ),
+          ),
+        );
+
+        expect(find.text('Sammelbestellung & Abschluss (Host)'), findsOneWidget);
+        expect(find.text('Bestellportal öffnen'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'GroupOrderOverviewSection respects onBeforeOpenPortal when showPortalButton is enabled',
+      (WidgetTester tester) async {
+        var beforeOpenCalled = false;
+        var portalOpened = false;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.theme(),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: GroupOrderOverviewSection(
+                  orders: sampleOrders,
+                  hostName: 'Nutzer1',
+                  foodStatus: TaskStatus.inProgress,
+                  restaurant: testRestaurant,
+                  eventDateTime: DateTime(2026, 12, 20, 19, 0),
+                  now: DateTime(2026, 12, 20, 18, 0),
+                  isCurrentUserHost: true,
+                  showPortalButton: true,
+                  onBeforeOpenPortal: () async {
+                    beforeOpenCalled = true;
+                    return false;
+                  },
+                  onOpenPortalUrl: (_) async {
+                    portalOpened = true;
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Bestellportal öffnen'));
+        await tester.pumpAndSettle();
+
+        expect(beforeOpenCalled, isTrue);
+        expect(portalOpened, isFalse);
       },
     );
   });

@@ -55,6 +55,14 @@ class _FoodGroupOrderScreenState extends State<FoodGroupOrderScreen> {
     _currentFoodStatus = widget.foodStatus;
   }
 
+  @override
+  void didUpdateWidget(covariant FoodGroupOrderScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.foodStatus != widget.foodStatus) {
+      _currentFoodStatus = widget.foodStatus;
+    }
+  }
+
   bool get _isEveningNotExpired {
     final currentTime = widget.now ?? DateTime.now();
     return currentTime.isBefore(widget.eventDateTime);

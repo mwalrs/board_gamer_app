@@ -78,7 +78,7 @@ class FoodRepositoryImpl implements FoodRepository {
   }
 
   @override
-  Future<void> saveOrder({
+  Future<FoodOrder> saveOrder({
     required String eventId,
     required FoodOrder order,
   }) async {
@@ -96,7 +96,7 @@ class FoodRepositoryImpl implements FoodRepository {
           .toList(),
       totalPrice: order.totalPrice,
     );
-    await _remoteDataSource.saveOrder(eventId: eventId, order: model);
+    return _remoteDataSource.saveOrder(eventId: eventId, order: model);
   }
 
   @override

@@ -118,13 +118,19 @@ class FoodRemoteDataSource {
     return RestaurantModel.fromFirestore(doc.data(), doc.id);
   }
 
-  Future<void> saveOrder({
+  Future<FoodOrderModel> saveOrder({
     required String eventId,
     required FoodOrderModel order,
   }) async {
     final user = await _auth.ensureSignedIn();
     final eventRef = _eventDoc(eventId);
     final orderRef = _ordersCollection(eventId).doc(user.uid);
+    final persistedOrder = FoodOrderModel(
+      id: user.uid,
+      userName: order.userName,
+      items: order.items,
+      totalPrice: order.totalPrice,
+    );
 
     await _db.runTransaction((transaction) async {
       final eventSnapshot = await transaction.get(eventRef);
@@ -141,8 +147,10 @@ class FoodRemoteDataSource {
         throw const OrderPhaseNotOpenException();
       }
 
-      transaction.set(orderRef, order.toFirestore());
+      transaction.set(orderRef, persistedOrder.toFirestore());
     });
+
+    return persistedOrder;
   }
 
   Future<FoodOrderModel?> fetchOrderForCurrentUser(String eventId) async {
@@ -182,6 +190,11 @@ class FoodRemoteDataSource {
 
       if (currentStatus == TaskStatus.completed) {
         throw const OrderAlreadyCompletedException();
+      }
+      if (currentStatus != TaskStatus.inProgress) {
+        throw const OrderPhaseNotOpenException(
+          'Bitte lege zuerst ein Restaurant fest, bevor die Sammelbestellung abgeschlossen wird.',
+        );
       }
 
       transaction.set(
