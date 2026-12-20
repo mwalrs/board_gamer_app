@@ -1,8 +1,11 @@
 import '../../domain/entities/cuisine.dart';
+import '../../domain/entities/food_order.dart';
 import '../../domain/entities/food_vote.dart';
 import '../../domain/entities/restaurant.dart';
 import '../../domain/repositories/food_repository.dart';
 import '../datasources/food_remote_data_source.dart';
+import '../models/food_order_item_model.dart';
+import '../models/food_order_model.dart';
 import '../models/food_vote_model.dart';
 import '../models/restaurant_model.dart';
 
@@ -66,5 +69,42 @@ class FoodRepositoryImpl implements FoodRepository {
   @override
   Stream<String> watchFoodStatus(String eventId) {
     return _remoteDataSource.watchFoodStatus(eventId);
+  }
+
+  @override
+  Future<void> saveOrder({
+    required String eventId,
+    required FoodOrder order,
+  }) async {
+    final model = FoodOrderModel(
+      id: order.id,
+      userName: order.userName,
+      items: order.items
+          .map(
+            (item) => FoodOrderItemModel(
+          dish: item.dish,
+          price: item.price,
+          note: item.note,
+        ),
+      )
+          .toList(),
+      totalPrice: order.totalPrice,
+    );
+    await _remoteDataSource.saveOrder(eventId: eventId, order: model);
+  }
+
+  @override
+  Future<List<FoodOrder>> getOrdersForEvent(String eventId) {
+    return _remoteDataSource.fetchOrders(eventId);
+  }
+
+  @override
+  Stream<List<FoodOrder>> watchOrdersForEvent(String eventId) {
+    return _remoteDataSource.watchOrders(eventId);
+  }
+
+  @override
+  Future<void> completeGroupOrder(String eventId) {
+    return _remoteDataSource.completeGroupOrder(eventId);
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../domain/entities/food_order.dart';
+import '../../../domain/usecases/food_calculate_group_order.dart';
 import '../../../themes/colors.dart';
 import '../../../themes/text_theme.dart';
 
@@ -20,16 +21,7 @@ class GroupOrderTotalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-
-    final totalOrdersCount = orders.length;
-    final totalItemsCount = orders.fold<int>(
-      0,
-          (sum, order) => sum + order.items.length,
-    );
-    final grandTotal = orders.fold<double>(
-      0.0,
-          (sum, order) => sum + order.totalPrice,
-    );
+    final summary = CalculateGroupOrderSummaryUseCase().execute(orders);
 
     return Card(
       color: BoardGameColors.accent100,
@@ -46,14 +38,14 @@ class GroupOrderTotalCard extends StatelessWidget {
                   style: textTheme.bodyMediumAccent,
                 ),
                 Text(
-                  _formatEuro(grandTotal),
+                  _formatEuro(summary.totalAmount),
                   style: textTheme.bodyMediumAccentBold,
                 ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
-              '$totalOrdersCount ${totalOrdersCount == 1 ? 'Bestellung' : 'Bestellungen'} • $totalItemsCount ${totalItemsCount == 1 ? 'Artikel' : 'Artikel'} gesamt',
+              '${summary.orderCount} ${summary.orderCount == 1 ? 'Bestellung' : 'Bestellungen'} • ${summary.totalItemCount} ${summary.totalItemCount == 1 ? 'Artikel' : 'Artikel'} gesamt',
               style: textTheme.bodyMediumMuted,
             ),
             const SizedBox(height: 2),

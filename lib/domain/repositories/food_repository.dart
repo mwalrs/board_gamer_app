@@ -1,4 +1,5 @@
 import '../entities/cuisine.dart';
+import '../entities/food_order.dart';
 import '../entities/food_vote.dart';
 import '../entities/restaurant.dart';
 
@@ -31,4 +32,19 @@ abstract class FoodRepository {
 
   /// Watches the current foodStatus for an event in realtime
   Stream<String> watchFoodStatus(String eventId);
+
+  /// Saves or updates a user's food order (blocked if foodStatus is 'completed')
+  Future<void> saveOrder({
+    required String eventId,
+    required FoodOrder order,
+  });
+
+  /// Loads all food orders for an event
+  Future<List<FoodOrder>> getOrdersForEvent(String eventId);
+
+  /// Watches all food orders for an event in realtime
+  Stream<List<FoodOrder>> watchOrdersForEvent(String eventId);
+
+  /// Transitions foodStatus to 'completed' to finalize the group order
+  Future<void> completeGroupOrder(String eventId);
 }

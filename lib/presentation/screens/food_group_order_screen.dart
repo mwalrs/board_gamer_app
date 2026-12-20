@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import '../../data/datasources/food_remote_data_source.dart';
+import '../../data/repositories/food_repository_impl.dart';
 import '../../domain/entities/food_order.dart';
 import '../../domain/entities/restaurant.dart';
+import '../../domain/usecases/food_complete_group_order.dart';
 import '../../themes/text_theme.dart';
 import '../widgets/food/group_order_overview_section.dart';
 import '../widgets/food/order_portal_button.dart';
 
-class FoodGroupOrderScreen extends StatelessWidget {
+class FoodGroupOrderScreen extends StatefulWidget {
   final String eventId;
   final String hostName;
   final DateTime eventDateTime;
@@ -14,6 +17,8 @@ class FoodGroupOrderScreen extends StatelessWidget {
   final List<FoodOrder> orders;
   final bool isCurrentUserHost;
   final DateTime? now;
+  final CompleteGroupOrderUseCase? completeGroupOrderUseCase;
+  final Future<void> Function()? onCompleteGroupOrder;
   final Future<void> Function(String url)? onOpenPortalUrl;
 
   const FoodGroupOrderScreen({
@@ -26,22 +31,97 @@ class FoodGroupOrderScreen extends StatelessWidget {
     this.orders = const [],
     this.isCurrentUserHost = true,
     this.now,
+    this.completeGroupOrderUseCase,
+    this.onCompleteGroupOrder,
     this.onOpenPortalUrl,
   });
 
-  bool get _isEveningNotExpired {
-    final currentTime = now ?? DateTime.now();
-    return currentTime.isBefore(eventDateTime);
+  @override
+  State<FoodGroupOrderScreen> createState() => _FoodGroupOrderScreenState();
+}
+
+class _FoodGroupOrderScreenState extends State<FoodGroupOrderScreen> {
+  late String _currentFoodStatus;
+  bool _isCompleting = false;
+
+  CompleteGroupOrderUseCase get _completeUseCase =>
+      widget.completeGroupOrderUseCase ??
+          CompleteGroupOrderUseCase(FoodRepositoryImpl(FoodRemoteDataSource()));
+
+  @override
+  void initState() {
+    super.initState();
+    _currentFoodStatus = widget.foodStatus;
   }
 
-  bool get _canShowPortalButton => isCurrentUserHost && _isEveningNotExpired;
+  bool get _isEveningNotExpired {
+    final currentTime = widget.now ?? DateTime.now();
+    return currentTime.isBefore(widget.eventDateTime);
+  }
+
+  bool get _canShowPortalButton =>
+      widget.isCurrentUserHost && _isEveningNotExpired;
+
+  Future<bool> _handleCompleteOrderBeforePortal() async {
+    if (_currentFoodStatus == 'completed') {
+      return true;
+    }
+
+    setState(() => _isCompleting = true);
+    try {
+      if (widget.onCompleteGroupOrder != null) {
+        await widget.onCompleteGroupOrder!();
+      } else if (widget.completeGroupOrderUseCase != null ||
+          widget.onOpenPortalUrl == null) {
+        await _completeUseCase.execute(eventId: widget.eventId);
+      }
+
+      if (!mounted) return false;
+      setState(() {
+        _currentFoodStatus = 'completed';
+      });
+      return true;
+    } on OrderAlreadyCompletedException {
+      if (!mounted) return false;
+      setState(() {
+        _currentFoodStatus = 'completed';
+      });
+      return true;
+    } on OrderPhaseNotOpenException catch (e) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+      return false;
+    } on InvalidRestaurantDataException catch (e) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+      return false;
+    } catch (_) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Fehler beim Abschließen der Sammelbestellung. Bitte erneut versuchen.',
+          ),
+        ),
+      );
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() => _isCompleting = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final restaurantName =
-    restaurant?.name.trim().isNotEmpty == true
-        ? restaurant!.name
+    widget.restaurant?.name.trim().isNotEmpty == true
+        ? widget.restaurant!.name
         : 'Noch kein Restaurant festgelegt';
 
     return Scaffold(
@@ -85,28 +165,30 @@ class FoodGroupOrderScreen extends StatelessWidget {
 
                 // Multi-item cards, total billing, and delivery note
                 GroupOrderOverviewSection(
-                  orders: orders,
-                  hostName: hostName,
-                  foodStatus: foodStatus,
-                  restaurant: restaurant,
-                  eventDateTime: eventDateTime,
-                  isCurrentUserHost: isCurrentUserHost,
+                  orders: widget.orders,
+                  hostName: widget.hostName,
+                  foodStatus: _currentFoodStatus,
+                  restaurant: widget.restaurant,
+                  eventDateTime: widget.eventDateTime,
+                  isCurrentUserHost: widget.isCurrentUserHost,
                   showPortalButton: false,
-                  now: now,
-                  onOpenPortalUrl: onOpenPortalUrl,
+                  now: widget.now,
+                  onOpenPortalUrl: widget.onOpenPortalUrl,
                 ),
               ],
             ),
           ),
 
-          // Fixed portal button at the bottom for the host (until event starts)
+          // Order Button: Completes the order process & opens the URL in the browser
           if (_canShowPortalButton)
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: OrderPortalButton(
-                  restaurant: restaurant,
-                  onOpenPortalUrl: onOpenPortalUrl,
+                  restaurant: widget.restaurant,
+                  isLoading: _isCompleting,
+                  onBeforeOpenPortal: _handleCompleteOrderBeforePortal,
+                  onOpenPortalUrl: widget.onOpenPortalUrl,
                 ),
               ),
             ),
