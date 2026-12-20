@@ -1,3 +1,5 @@
+import '../entities/task_status.dart';
+
 class CheckVotingDeadlineUseCase {
   static const Duration votingCutoffBeforeEvent = Duration(hours: 2);
 
@@ -34,15 +36,15 @@ class CheckVotingDeadlineUseCase {
   }
 
   /// Notification trigger for host:
-  /// Is active when 2h time limit is over and there is no restaurant applied (foodStatus == 'pending')
+  /// Is active when 2h time limit is over and there is no restaurant applied (foodStatus == TaskStatus.pending)
   bool shouldNotifyHostToSelectRestaurant({
     required DateTime eventDateTime,
-    required String foodStatus,
+    required TaskStatus foodStatus,
     required bool isCurrentUserHost,
     DateTime? now,
   }) {
     if (!isCurrentUserHost) return false;
-    if (foodStatus != 'pending') return false;
+    if (foodStatus != TaskStatus.pending) return false;
     return !isVotingOpen(eventDateTime: eventDateTime, now: now);
   }
 }

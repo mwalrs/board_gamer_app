@@ -3,6 +3,8 @@ import '../../domain/entities/cuisine.dart';
 import '../../domain/entities/food_order.dart';
 import '../../domain/entities/food_voting_result.dart';
 import '../../domain/entities/restaurant.dart';
+import '../../domain/entities/task_status.dart';
+import '../../domain/usecases/food_submit_order.dart';
 import '../../domain/usecases/food_submit_vote.dart';
 import '../../domain/usecases/food_save_restaurant.dart';
 import '../widgets/food/food_process_status_card.dart';
@@ -18,7 +20,7 @@ class FoodOverviewScreen extends StatelessWidget {
   final DateTime eventDateTime;
   final String hostName;
   final String currentUserName;
-  final String foodStatus;
+  final TaskStatus foodStatus;
   final String? selectedRestaurantName;
   final bool isVotingOpen;
   final FoodVotingResult? votingResult;
@@ -27,6 +29,7 @@ class FoodOverviewScreen extends StatelessWidget {
   final bool isCurrentUserHost;
   final SubmitFoodVoteUseCase? submitVoteUseCase;
   final SaveSelectedRestaurantUseCase? saveRestaurantUseCase;
+  final SubmitFoodOrderUseCase? submitOrderUseCase;
   final List<FoodOrder> groupOrders;
   final DateTime? now;
 
@@ -37,7 +40,7 @@ class FoodOverviewScreen extends StatelessWidget {
     this.currentUserName = "Spieler",
     required this.eventDateTime,
     required this.hostName,
-    this.foodStatus = 'pending',
+    this.foodStatus = TaskStatus.pending,
     this.selectedRestaurantName,
     this.isVotingOpen = true,
     this.votingResult,
@@ -46,6 +49,7 @@ class FoodOverviewScreen extends StatelessWidget {
     this.isCurrentUserHost = false,
     this.submitVoteUseCase,
     this.saveRestaurantUseCase,
+    this.submitOrderUseCase,
     this.groupOrders = const [],
     this.now,
   });
@@ -97,6 +101,7 @@ class FoodOverviewScreen extends StatelessWidget {
           restaurant: initialRestaurant,
           foodStatus: foodStatus,
           initialOrder: initialOrder,
+          submitOrderUseCase: submitOrderUseCase,
         ),
       ),
     );

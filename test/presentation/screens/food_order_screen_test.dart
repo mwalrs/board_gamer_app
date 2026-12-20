@@ -1,11 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:board_gamer_app/domain/entities/food_order.dart';
+import 'package:board_gamer_app/domain/entities/food_order_item.dart';
 import 'package:board_gamer_app/domain/entities/restaurant.dart';
+import 'package:board_gamer_app/domain/entities/task_status.dart';
+import 'package:board_gamer_app/domain/repositories/food_repository.dart';
+import 'package:board_gamer_app/domain/usecases/food_submit_order.dart';
 import 'package:board_gamer_app/presentation/screens/food_order_screen.dart';
 import 'package:board_gamer_app/presentation/widgets/food/order_item_form_card.dart';
 import 'package:board_gamer_app/presentation/widgets/food/order_total_summary_card.dart';
 import 'package:board_gamer_app/themes/app_theme.dart';
+
+class _MockFoodRepository extends Mock implements FoodRepository {}
 
 void main() {
   const testRestaurant = Restaurant(
@@ -197,6 +206,129 @@ void main() {
         expect(
           find.text('Die Speisekarte konnte nicht geöffnet werden.'),
           findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'rejects letters and negative prices in form validation and blocks save',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 3000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        var saveCalled = false;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.theme(),
+            home: FoodOrderScreen(
+              eventId: 'event_1',
+              currentUserId: 'user_2',
+              currentUserName: 'Nutzer2',
+              hostName: 'Nutzer1',
+              restaurant: testRestaurant,
+              onSaveOrder: (_) async => saveCalled = true,
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Artikel hinzufügen (0/5)'));
+        await tester.pump();
+
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Gericht & Nummer').first,
+          'Pizza Diavolo',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Einzelpreis (€)').first,
+          'abc',
+        );
+
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Bestellung speichern'));
+        await tester.pump();
+
+        expect(find.text('Bitte gültigen Preis eingeben (z. B. 11,50).'), findsOneWidget);
+        expect(saveCalled, isFalse);
+
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Einzelpreis (€)').first,
+          '-5,00',
+        );
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Bestellung speichern'));
+        await tester.pump();
+
+        expect(find.text('Bitte gültigen Preis eingeben (z. B. 11,50).'), findsOneWidget);
+        expect(saveCalled, isFalse);
+      },
+    );
+
+    testWidgets(
+      'loads existing order, stays editable during inProgress and locks immediately on completed',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 3000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final mockRepo = _MockFoodRepository();
+        final statusController = StreamController<TaskStatus>();
+        addTearDown(statusController.close);
+
+        when(() => mockRepo.watchFoodStatus('event_1'))
+            .thenAnswer((_) => statusController.stream);
+        when(() => mockRepo.getOrderForCurrentUser('event_1')).thenAnswer(
+          (_) async => const FoodOrder(
+            id: 'user_2',
+            userName: 'Nutzer2',
+            items: [
+              FoodOrderItem(dish: 'Lasagne', price: 11.50),
+            ],
+            totalPrice: 11.50,
+          ),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.theme(),
+            home: FoodOrderScreen(
+              eventId: 'event_1',
+              currentUserId: 'user_2',
+              currentUserName: 'Nutzer2',
+              hostName: 'Nutzer1',
+              restaurant: testRestaurant,
+              submitOrderUseCase: SubmitFoodOrderUseCase(mockRepo),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Lasagne'), findsOneWidget);
+        expect(find.text('11,50 €'), findsOneWidget);
+
+        statusController.add(TaskStatus.inProgress);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Bestellung speichern'),
+          ).onPressed,
+          isNotNull,
+        );
+
+        statusController.add(TaskStatus.completed);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Die Bestellung wurde vom Host bereits abgeschlossen. Änderungen sind nicht mehr möglich.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Bestellung speichern'),
+          ).onPressed,
+          isNull,
         );
       },
     );

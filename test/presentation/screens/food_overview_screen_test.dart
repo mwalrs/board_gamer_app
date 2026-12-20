@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:board_gamer_app/domain/entities/cuisine.dart';
+import 'package:board_gamer_app/domain/entities/task_status.dart';
 import 'package:board_gamer_app/domain/usecases/food_submit_vote.dart';
 import 'package:board_gamer_app/presentation/screens/food_overview_screen.dart';
 import 'package:board_gamer_app/presentation/screens/food_voting_screen.dart';
@@ -33,7 +34,7 @@ void main() {
             currentUserId: 'user_1',
             eventDateTime: DateTime(2026, 11, 30, 19, 0),
             hostName: 'Nutzer1',
-            foodStatus: 'pending',
+            foodStatus: TaskStatus.pending,
             isVotingOpen: true,
             submitVoteUseCase: mockSubmitVoteUseCase,
           ),

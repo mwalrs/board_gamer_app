@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:board_gamer_app/domain/entities/cuisine.dart';
 import 'package:board_gamer_app/domain/entities/food_voting_result.dart';
 import 'package:board_gamer_app/domain/entities/restaurant.dart';
+import 'package:board_gamer_app/domain/entities/task_status.dart';
 import 'package:board_gamer_app/domain/repositories/food_repository.dart';
 import 'package:board_gamer_app/domain/usecases/food_save_restaurant.dart';
 import 'package:board_gamer_app/presentation/screens/host_restaurant_selection_screen.dart';
@@ -234,7 +235,7 @@ void main() {
       'syncs foodStatus & restaurant from repository and locks UI when completed',
           (WidgetTester tester) async {
         final mockRepo = _MockFoodRepository();
-        final statusController = StreamController<String>();
+        final statusController = StreamController<TaskStatus>();
         addTearDown(statusController.close);
 
         when(() => mockRepo.watchFoodStatus('event_1'))
@@ -266,7 +267,7 @@ void main() {
         expect(find.text('https://sushi-bar.de'), findsOneWidget);
 
         // Simulate status changing to completed in Firestore
-        statusController.add('completed');
+        statusController.add(TaskStatus.completed);
         await tester.pumpAndSettle();
 
         await tester.drag(find.byType(ListView), const Offset(0, 400));
@@ -290,11 +291,11 @@ void main() {
           (WidgetTester tester) async {
         final mockRepo = _MockFoodRepository();
         when(() => mockRepo.watchFoodStatus('event_1'))
-            .thenAnswer((_) => Stream.value('in_progress'));
+            .thenAnswer((_) => Stream.value(TaskStatus.inProgress));
         when(() => mockRepo.getSelectedRestaurant('event_1'))
             .thenAnswer((_) async => null);
         when(() => mockRepo.getFoodStatus('event_1'))
-            .thenAnswer((_) async => 'completed');
+            .thenAnswer((_) async => TaskStatus.completed);
 
         await tester.pumpWidget(
           MaterialApp(

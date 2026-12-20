@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../domain/entities/task_status.dart';
 
 class FoodProcessStatusCard extends StatelessWidget {
   /// Matches the `foodStatus` field in Firestore: ‘pending’, ‘in_progress’, 'completed'
-  final String foodStatus;
+  final TaskStatus foodStatus;
   final String hostName;
   final String? selectedRestaurantName;
   final bool isVotingOpen;
@@ -49,8 +50,8 @@ class FoodProcessStatusCard extends StatelessWidget {
               context,
               stepNumber: '1',
               label: 'Wahl der Essensrichtung',
-              isDone: foodStatus != 'pending' || !isVotingOpen,
-              isActive: foodStatus == 'pending' && isVotingOpen,
+              isDone: foodStatus != TaskStatus.pending || !isVotingOpen,
+              isActive: foodStatus == TaskStatus.pending && isVotingOpen,
             ),
             const SizedBox(height: 8),
             _buildStepRow(
@@ -59,16 +60,16 @@ class FoodProcessStatusCard extends StatelessWidget {
               label: selectedRestaurantName != null && selectedRestaurantName!.isNotEmpty
                   ? 'Restaurant: $selectedRestaurantName'
                   : 'Restaurantwahl durch Host ($hostName)',
-              isDone: foodStatus == 'in_progress' || foodStatus == 'completed',
-              isActive: foodStatus == 'pending' && !isVotingOpen,
+              isDone: foodStatus == TaskStatus.inProgress || foodStatus == TaskStatus.completed,
+              isActive: foodStatus == TaskStatus.pending && !isVotingOpen,
             ),
             const SizedBox(height: 8),
             _buildStepRow(
               context,
               stepNumber: '3',
               label: 'Essensbestellung & Abschluss',
-              isDone: foodStatus == 'completed',
-              isActive: foodStatus == 'in_progress',
+              isDone: foodStatus == TaskStatus.completed,
+              isActive: foodStatus == TaskStatus.inProgress,
             ),
           ],
         ),
@@ -108,35 +109,32 @@ class FoodProcessStatusCard extends StatelessWidget {
 
   _StatusDisplayData _resolveStatusInfo() {
     switch (foodStatus) {
-      case 'in_progress':
+      case TaskStatus.inProgress:
         return _StatusDisplayData(
           icon: Icons.restaurant_menu,
           title: 'Bestellphase läuft',
           description:
-          '${selectedRestaurantName ?? 'Ein Restaurant'} wurde festgelegt. Du kannst jetzt deine Artikel eintragen.',
+              '${selectedRestaurantName ?? 'Ein Restaurant'} wurde festgelegt. Du kannst jetzt deine Artikel eintragen.',
         );
-      case 'completed':
+      case TaskStatus.completed:
         return const _StatusDisplayData(
           icon: Icons.task_alt,
           title: 'Bestellung abgeschlossen',
           description:
-          'Gastgeber hat die Sammelbestellung ausgelöst. Änderungen sind nicht mehr möglich.',
+              'Gastgeber hat die Sammelbestellung ausgelöst. Änderungen sind nicht mehr möglich.',
         );
-      case 'pending':
-      default:
+      case TaskStatus.pending:
         if (isVotingOpen) {
           return _StatusDisplayData(
             icon: Icons.how_to_vote,
             title: 'Abstimmung über Essensrichtung',
-            description:
-            'Stimme bis 2 Stunden vor Beginn ab, damit $hostName ein passendes Restaurant wählen kann.',
+            description: 'Stimme bis 2 Stunden vor Beginn ab, damit $hostName ein passendes Restaurant wählen kann.',
           );
         } else {
           return _StatusDisplayData(
             icon: Icons.hourglass_bottom,
             title: 'Warten auf Restaurantwahl',
-            description:
-            'Die Abstimmung ist beendet. $hostName wählt aktuell das Restaurant aus.',
+            description: 'Die Abstimmung ist beendet. $hostName wählt aktuell das Restaurant aus.',
           );
         }
     }

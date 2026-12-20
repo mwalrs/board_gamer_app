@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:board_gamer_app/domain/entities/food_order.dart';
 import 'package:board_gamer_app/domain/entities/food_order_item.dart';
+import 'package:board_gamer_app/domain/entities/task_status.dart';
 import 'package:board_gamer_app/domain/repositories/food_repository.dart';
 import 'package:board_gamer_app/domain/usecases/food_submit_order.dart';
 
@@ -26,7 +27,7 @@ void main() {
     test('should accept empty order list as valid with 0.0 € totalPrice', () async {
       // ARRANGE
       when(() => mockRepository.getFoodStatus('event_1'))
-          .thenAnswer((_) async => 'in_progress');
+          .thenAnswer((_) async => TaskStatus.inProgress);
       when(() => mockRepository.saveOrder(
         eventId: any(named: 'eventId'),
         order: any(named: 'order'),
@@ -52,7 +53,7 @@ void main() {
     test('should prevent write operations on food_orders when foodStatus is completed', () async {
       // ARRANGE
       when(() => mockRepository.getFoodStatus('event_1'))
-          .thenAnswer((_) async => 'completed');
+          .thenAnswer((_) async => TaskStatus.completed);
 
       // ACT & ASSERT
       expect(
@@ -92,6 +93,143 @@ void main() {
       );
 
       verifyZeroInteractions(mockRepository);
+    });
+
+    test('should sum item prices accurately with 2-decimal rounding and trim text fields', () async {
+      when(() => mockRepository.getFoodStatus('event_1'))
+          .thenAnswer((_) async => TaskStatus.inProgress);
+      when(() => mockRepository.saveOrder(
+            eventId: any(named: 'eventId'),
+            order: any(named: 'order'),
+          )).thenAnswer((_) async {});
+
+      // Klassischer Gleitkomma-Fall: 0.10 + 0.20 + 11.99 + 4.21 = 16.50
+      final savedOrder = await useCase.execute(
+        eventId: 'event_1',
+        userId: 'user_2',
+        userName: '  Nutzer2  ',
+        items: const [
+          FoodOrderItem(
+            dish: '  Pizza Margherita  ',
+            price: 11.99,
+            note: '  Extra Käse  ',
+          ),
+          FoodOrderItem(dish: 'Dip', price: 0.10),
+          FoodOrderItem(dish: 'Tüte', price: 0.20),
+          FoodOrderItem(dish: 'Getränk', price: 4.21),
+        ],
+      );
+
+      expect(savedOrder.userName, 'Nutzer2');
+      expect(savedOrder.items.first.dish, 'Pizza Margherita');
+      expect(savedOrder.items.first.note, 'Extra Käse');
+      expect(savedOrder.totalPrice, 16.50);
+    });
+
+    test('should allow exactly 5 items per user', () async {
+      when(() => mockRepository.getFoodStatus('event_1'))
+          .thenAnswer((_) async => TaskStatus.inProgress);
+      when(() => mockRepository.saveOrder(
+            eventId: any(named: 'eventId'),
+            order: any(named: 'order'),
+          )).thenAnswer((_) async {});
+
+      final fiveItems = List.generate(
+        5,
+        (i) => FoodOrderItem(dish: 'Gericht ${i + 1}', price: 2.50),
+      );
+
+      final savedOrder = await useCase.execute(
+        eventId: 'event_1',
+        userId: 'user_2',
+        userName: 'Nutzer2',
+        items: fiveItems,
+      );
+
+      expect(savedOrder.items.length, 5);
+      expect(savedOrder.totalPrice, 12.50);
+      verify(() => mockRepository.saveOrder(
+            eventId: 'event_1',
+            order: any(named: 'order'),
+          )).called(1);
+    });
+
+    test('should reject letters, negative numbers, currency signs and non-finite price inputs', () {
+      expect(SubmitFoodOrderUseCase.parsePrice('11,50'), 11.5);
+      expect(SubmitFoodOrderUseCase.parsePrice('11.50'), 11.5);
+      expect(SubmitFoodOrderUseCase.parsePrice('0'), 0.0);
+      expect(SubmitFoodOrderUseCase.validatePriceInput('9,5'), isNull);
+
+      final invalidInputs = [
+        '',
+        '   ',
+        'abc',
+        '12abc',
+        '10€',
+        '-5',
+        '-5,50',
+        '-0,00',
+        '10,555',
+        '10.5.2',
+        'NaN',
+        'Infinity',
+        '1e3',
+      ];
+      for (final input in invalidInputs) {
+        expect(
+          SubmitFoodOrderUseCase.parsePrice(input),
+          isNull,
+          reason: 'Expected "$input" to be rejected',
+        );
+        expect(
+          SubmitFoodOrderUseCase.validatePriceInput(input),
+          isNotNull,
+          reason: 'Expected validation error for "$input"',
+        );
+      }
+    });
+
+    test('should throw InvalidFoodOrderException for negative, NaN or Infinity prices and empty dish', () async {
+      final invalidItems = [
+        const FoodOrderItem(dish: 'Pizza', price: -1.0),
+        const FoodOrderItem(dish: 'Pizza', price: double.nan),
+        const FoodOrderItem(dish: 'Pizza', price: double.infinity),
+        const FoodOrderItem(dish: '   ', price: 8.50),
+      ];
+
+      for (final item in invalidItems) {
+        await expectLater(
+          () => useCase.execute(
+            eventId: 'event_1',
+            userId: 'user_2',
+            userName: 'Nutzer2',
+            items: [item],
+          ),
+          throwsA(isA<InvalidFoodOrderException>()),
+        );
+      }
+
+      verifyZeroInteractions(mockRepository);
+    });
+
+    test('should throw OrderPhaseNotOpenException when foodStatus is pending', () async {
+      when(() => mockRepository.getFoodStatus('event_1'))
+          .thenAnswer((_) async => TaskStatus.pending);
+
+      await expectLater(
+        () => useCase.execute(
+          eventId: 'event_1',
+          userId: 'user_2',
+          userName: 'Nutzer2',
+          items: const [FoodOrderItem(dish: 'Pizza', price: 9.0)],
+        ),
+        throwsA(isA<OrderPhaseNotOpenException>()),
+      );
+
+      verifyNever(() => mockRepository.saveOrder(
+            eventId: any(named: 'eventId'),
+            order: any(named: 'order'),
+          ));
     });
   });
 }

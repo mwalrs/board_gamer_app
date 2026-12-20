@@ -6,6 +6,7 @@ import '../../data/datasources/food_remote_data_source.dart';
 import '../../data/repositories/food_repository_impl.dart';
 import '../../domain/entities/food_voting_result.dart';
 import '../../domain/entities/restaurant.dart';
+import '../../domain/entities/task_status.dart';
 import '../../domain/usecases/food_save_restaurant.dart';
 import '../../themes/colors.dart';
 import '../widgets/food/voting_result_progress_card.dart';
@@ -14,7 +15,7 @@ class HostRestaurantSelectionScreen extends StatefulWidget {
   final String eventId;
   final FoodVotingResult votingResult;
   final Restaurant? initialRestaurant;
-  final String foodStatus;
+  final TaskStatus foodStatus;
   final SaveSelectedRestaurantUseCase? saveRestaurantUseCase;
   final Future<void> Function(String name, String menuUrl)? onSaveRestaurant;
 
@@ -23,7 +24,7 @@ class HostRestaurantSelectionScreen extends StatefulWidget {
     required this.eventId,
     required this.votingResult,
     this.initialRestaurant,
-    this.foodStatus = 'pending',
+    this.foodStatus = TaskStatus.pending,
     this.saveRestaurantUseCase,
     this.onSaveRestaurant,
   });
@@ -39,13 +40,13 @@ class _HostRestaurantSelectionScreenState
   late final TextEditingController _nameController;
   late final TextEditingController _menuUrlController;
   late final SaveSelectedRestaurantUseCase _saveUseCase;
-  StreamSubscription<String>? _foodStatusSubscription;
-  late String _currentFoodStatus;
+  StreamSubscription<TaskStatus>? _foodStatusSubscription;
+  late TaskStatus _currentFoodStatus;
 
   bool _isSaving = false;
   late bool _hasExistingRestaurant;
 
-  bool get _isEditingLocked => _currentFoodStatus == 'completed';
+  bool get _isEditingLocked => _currentFoodStatus == TaskStatus.completed;
 
   @override
   void initState() {
@@ -132,7 +133,7 @@ class _HostRestaurantSelectionScreenState
       final wasEdit = _hasExistingRestaurant;
       setState(() {
         _hasExistingRestaurant = true;
-        _currentFoodStatus = 'in_progress';
+        _currentFoodStatus = TaskStatus.inProgress;
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -152,7 +153,7 @@ class _HostRestaurantSelectionScreenState
     } on OrderAlreadyCompletedException catch (e) {
       if (!mounted) return;
       setState(() {
-        _currentFoodStatus = 'completed';
+        _currentFoodStatus = TaskStatus.completed;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message)),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/rating_display.dart';
 import '../../domain/entities/rating_submit.dart';
+import '../../domain/entities/task_status.dart';
 import '../../domain/repositories/rating_repository.dart';
 import '../../domain/usecases/rating_submit_usecase.dart';
 import '../../presentation/widgets/rating/average_ratings_display.dart';
@@ -71,7 +72,7 @@ class StartScreenTest extends StatelessWidget {
           currentUserId: 'test-user-id',
           eventDateTime: DateTime(2026, 12, 10, 18, 0),
           hostName: 'Test Host',
-          foodStatus: 'pending',
+          foodStatus: TaskStatus.pending,
           selectedRestaurantName: null,
           isVotingOpen: true,
           isCurrentUserHost: false,
@@ -103,12 +104,12 @@ class StartScreenTest extends StatelessWidget {
         TestWidget.foodActionNotificationBanner =>
             FoodActionNotificationBanner(
               eventDateTime: DateTime.now().subtract(const Duration(hours: 3)),
-              foodStatus: 'pending',
+              foodStatus: TaskStatus.pending,
               isCurrentUserHost: true,
               hasCurrentUserVoted: false,
             ),
         TestWidget.foodProcessStatusCard => const FoodProcessStatusCard(
-          foodStatus: 'pending',
+          foodStatus: TaskStatus.pending,
           hostName: 'Alex',
         ),
         TestWidget.votingReminderBanner => const VotingReminderBanner(

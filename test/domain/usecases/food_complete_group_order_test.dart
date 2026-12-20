@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:board_gamer_app/domain/entities/restaurant.dart';
+import 'package:board_gamer_app/domain/entities/task_status.dart';
 import 'package:board_gamer_app/domain/repositories/food_repository.dart';
 import 'package:board_gamer_app/domain/usecases/food_complete_group_order.dart';
 
@@ -19,7 +20,7 @@ void main() {
     test('should transition foodStatus to completed when order is in_progress and restaurant exists', () async {
       // ARRANGE
       when(() => mockRepository.getFoodStatus('event_1'))
-          .thenAnswer((_) async => 'in_progress');
+          .thenAnswer((_) async => TaskStatus.inProgress);
       when(() => mockRepository.getSelectedRestaurant('event_1'))
           .thenAnswer((_) async => const Restaurant(
         id: 'selected',
@@ -39,7 +40,7 @@ void main() {
     test('should throw OrderAlreadyCompletedException if already completed', () async {
       // ARRANGE
       when(() => mockRepository.getFoodStatus('event_1'))
-          .thenAnswer((_) async => 'completed');
+          .thenAnswer((_) async => TaskStatus.completed);
 
       // ACT & ASSERT
       expect(

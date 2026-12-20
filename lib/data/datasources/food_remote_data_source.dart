@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../domain/entities/task_status.dart';
 import '../../domain/exceptions/food_exceptions.dart';
 import '../models/food_order_model.dart';
 import '../models/food_vote_model.dart';
@@ -68,25 +69,23 @@ class FoodRemoteDataSource {
     );
   }
 
-  Future<String> fetchFoodStatus(String eventId) async {
+  Future<TaskStatus> fetchFoodStatus(String eventId) async {
     await _auth.ensureSignedIn();
     final doc = await _eventDoc(eventId).get();
-    final status = doc.data()?['foodStatus'] as String?;
-    return (status == null || status.isEmpty) ? 'pending' : status;
+    return TaskStatus.fromKey(doc.data()?['foodStatus'] as String?);
   }
 
-  Stream<String> watchFoodStatus(String eventId) async* {
+  Stream<TaskStatus> watchFoodStatus(String eventId) async* {
     await _auth.ensureSignedIn();
-    yield* _eventDoc(eventId).snapshots().map((doc) {
-      final status = doc.data()?['foodStatus'] as String?;
-      return (status == null || status.isEmpty) ? 'pending' : status;
-    });
+    yield* _eventDoc(eventId).snapshots().map(
+          (doc) => TaskStatus.fromKey(doc.data()?['foodStatus'] as String?),
+        );
   }
 
   Future<void> saveRestaurantAndStatus({
     required String eventId,
     required RestaurantModel restaurant,
-    required String newFoodStatus,
+    required TaskStatus newFoodStatus,
   }) async {
     await _auth.ensureSignedIn();
     final eventRef = _eventDoc(eventId);
@@ -94,16 +93,18 @@ class FoodRemoteDataSource {
 
     await _db.runTransaction((transaction) async {
       final eventSnapshot = await transaction.get(eventRef);
-      final currentStatus = eventSnapshot.data()?['foodStatus'] as String?;
+      final currentStatus = TaskStatus.fromKey(
+        eventSnapshot.data()?['foodStatus'] as String?,
+      );
 
-      if (currentStatus == 'completed') {
+      if (currentStatus == TaskStatus.completed) {
         throw const OrderAlreadyCompletedException();
       }
 
       transaction.set(restaurantRef, restaurant.toFirestore());
       transaction.set(
         eventRef,
-        {'foodStatus': newFoodStatus},
+        {'foodStatus': newFoodStatus.key},
         SetOptions(merge: true),
       );
     });
@@ -127,18 +128,29 @@ class FoodRemoteDataSource {
 
     await _db.runTransaction((transaction) async {
       final eventSnapshot = await transaction.get(eventRef);
-      final currentStatus =
-          eventSnapshot.data()?['foodStatus'] as String? ?? 'pending';
+      final currentStatus = TaskStatus.fromKey(
+        eventSnapshot.data()?['foodStatus'] as String?,
+      );
 
-      if (currentStatus == 'completed') {
-        throw const OrderAlreadyCompletedException();
+      if (currentStatus == TaskStatus.completed) {
+        throw const OrderAlreadyCompletedException(
+          'Die Bestellung wurde bereits abgeschlossen. Änderungen sind nicht mehr möglich.',
+        );
       }
-      if (currentStatus != 'in_progress') {
+      if (currentStatus != TaskStatus.inProgress) {
         throw const OrderPhaseNotOpenException();
       }
 
       transaction.set(orderRef, order.toFirestore());
     });
+  }
+
+  Future<FoodOrderModel?> fetchOrderForCurrentUser(String eventId) async {
+    final user = await _auth.ensureSignedIn();
+    final doc = await _ordersCollection(eventId).doc(user.uid).get();
+    final data = doc.data();
+    if (!doc.exists || data == null) return null;
+    return FoodOrderModel.fromFirestore(data, doc.id);
   }
 
   Future<List<FoodOrderModel>> fetchOrders(String eventId) async {
@@ -164,15 +176,17 @@ class FoodRemoteDataSource {
 
     await _db.runTransaction((transaction) async {
       final eventSnapshot = await transaction.get(eventRef);
-      final currentStatus = eventSnapshot.data()?['foodStatus'] as String?;
+      final currentStatus = TaskStatus.fromKey(
+        eventSnapshot.data()?['foodStatus'] as String?,
+      );
 
-      if (currentStatus == 'completed') {
+      if (currentStatus == TaskStatus.completed) {
         throw const OrderAlreadyCompletedException();
       }
 
       transaction.set(
         eventRef,
-        {'foodStatus': 'completed'},
+        {'foodStatus': TaskStatus.completed.key},
         SetOptions(merge: true),
       );
     });

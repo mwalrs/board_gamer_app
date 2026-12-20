@@ -2,6 +2,7 @@ import '../../domain/entities/cuisine.dart';
 import '../../domain/entities/food_order.dart';
 import '../../domain/entities/food_vote.dart';
 import '../../domain/entities/restaurant.dart';
+import '../../domain/entities/task_status.dart';
 import '../../domain/repositories/food_repository.dart';
 import '../datasources/food_remote_data_source.dart';
 import '../models/food_order_item_model.dart';
@@ -42,7 +43,7 @@ class FoodRepositoryImpl implements FoodRepository {
   Future<void> saveSelectedRestaurant({
     required String eventId,
     required Restaurant restaurant,
-    required String newFoodStatus,
+    required TaskStatus newFoodStatus,
   }) async {
     final model = RestaurantModel(
       id: restaurant.id,
@@ -62,13 +63,18 @@ class FoodRepositoryImpl implements FoodRepository {
   }
 
   @override
-  Future<String> getFoodStatus(String eventId) {
+  Future<TaskStatus> getFoodStatus(String eventId) {
     return _remoteDataSource.fetchFoodStatus(eventId);
   }
 
   @override
-  Stream<String> watchFoodStatus(String eventId) {
+  Stream<TaskStatus> watchFoodStatus(String eventId) {
     return _remoteDataSource.watchFoodStatus(eventId);
+  }
+
+  @override
+  Future<FoodOrder?> getOrderForCurrentUser(String eventId) {
+    return _remoteDataSource.fetchOrderForCurrentUser(eventId);
   }
 
   @override

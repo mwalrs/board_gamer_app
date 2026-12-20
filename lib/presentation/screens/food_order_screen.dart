@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../data/datasources/food_remote_data_source.dart';
@@ -5,6 +6,8 @@ import '../../data/repositories/food_repository_impl.dart';
 import '../../domain/entities/food_order.dart';
 import '../../domain/entities/food_order_item.dart';
 import '../../domain/entities/restaurant.dart';
+import '../../domain/entities/task_status.dart';
+import '../../domain/usecases/food_check_order_window.dart';
 import '../../domain/usecases/food_submit_order.dart';
 import '../../themes/colors.dart';
 import '../widgets/food/order_item_form_card.dart';
@@ -38,7 +41,7 @@ class FoodOrderScreen extends StatefulWidget {
   final String currentUserName;
   final String hostName;
   final Restaurant? restaurant;
-  final String foodStatus;
+  final TaskStatus foodStatus;
   final FoodOrder? initialOrder;
   final Future<void> Function(FoodOrder order)? onSaveOrder;
   final Future<void> Function(String url)? onOpenMenuUrl;
@@ -51,7 +54,7 @@ class FoodOrderScreen extends StatefulWidget {
     required this.currentUserName,
     required this.hostName,
     this.restaurant,
-    this.foodStatus = 'in_progress',
+    this.foodStatus = TaskStatus.inProgress,
     this.initialOrder,
     this.onSaveOrder,
     this.onOpenMenuUrl,
@@ -65,13 +68,24 @@ class FoodOrderScreen extends StatefulWidget {
 class _FoodOrderScreenState extends State<FoodOrderScreen> {
   final _formKey = GlobalKey<FormState>();
   final List<_OrderItemControllers> _itemControllers = [];
+  final CheckOrderWindowUseCase _orderWindowUseCase =
+      const CheckOrderWindowUseCase();
+  late final SubmitFoodOrderUseCase _submitOrderUseCase;
+  StreamSubscription<TaskStatus>? _foodStatusSubscription;
+  late TaskStatus _currentFoodStatus;
+  bool _hasUserModifiedItems = false;
   bool _isSaving = false;
 
-  bool get _isOrderEditable => widget.foodStatus == 'in_progress';
+  bool get _isOrderEditable =>
+      _orderWindowUseCase.isOrderEditable(_currentFoodStatus);
 
   @override
   void initState() {
     super.initState();
+    _submitOrderUseCase = widget.submitOrderUseCase ??
+        SubmitFoodOrderUseCase(FoodRepositoryImpl(FoodRemoteDataSource()));
+    _currentFoodStatus = widget.foodStatus;
+
     final existingItems = widget.initialOrder?.items ?? [];
     for (final item in existingItems.take(FoodOrderScreen.maxItems)) {
       _itemControllers.add(
@@ -82,10 +96,55 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
         ),
       );
     }
+
+    if (widget.submitOrderUseCase != null || widget.onSaveOrder == null) {
+      _subscribeToFoodStatus();
+      _loadExistingOrderIfNeeded();
+    }
+  }
+
+  void _subscribeToFoodStatus() {
+    _foodStatusSubscription =
+        _submitOrderUseCase.watchFoodStatus(widget.eventId).listen(
+      (status) {
+        if (!mounted || status == _currentFoodStatus) return;
+        setState(() {
+          _currentFoodStatus = status;
+        });
+      },
+      onError: (_) {
+        // Fallback: aktuellen Status beibehalten
+      },
+    );
+  }
+
+  Future<void> _loadExistingOrderIfNeeded() async {
+    if (widget.initialOrder != null) return;
+    try {
+      final existingOrder =
+          await _submitOrderUseCase.getOrderForCurrentUser(widget.eventId);
+      if (!mounted || existingOrder == null || _hasUserModifiedItems) return;
+      if (_itemControllers.isNotEmpty) return;
+
+      setState(() {
+        for (final item in existingOrder.items.take(FoodOrderScreen.maxItems)) {
+          _itemControllers.add(
+            _OrderItemControllers(
+              dishText: item.dish,
+              priceText: item.price.toStringAsFixed(2).replaceAll('.', ','),
+              noteText: item.note,
+            ),
+          );
+        }
+      });
+    } catch (_) {
+      // Fallback auf leere Liste bei Offline-Modus oder Tests ohne Firebase
+    }
   }
 
   @override
   void dispose() {
+    _foodStatusSubscription?.cancel();
     for (final controllerGroup in _itemControllers) {
       controllerGroup.dispose();
     }
@@ -93,18 +152,15 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
   }
 
   double _parsePrice(String rawText) {
-    final normalized = rawText.trim().replaceAll(',', '.');
-    final parsed = double.tryParse(normalized);
-    if (parsed == null || parsed < 0) return 0.0;
-    return parsed;
+    return SubmitFoodOrderUseCase.parsePrice(rawText) ?? 0.0;
   }
 
   double get _liveTotalPrice {
-    double sum = 0.0;
-    for (final group in _itemControllers) {
-      sum += _parsePrice(group.price.text);
-    }
-    return sum;
+    final sum = _itemControllers.fold<double>(
+      0.0,
+      (acc, group) => acc + _parsePrice(group.price.text),
+    );
+    return double.parse(sum.toStringAsFixed(2));
   }
 
   void _addItem() {
@@ -112,6 +168,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
       return;
     }
     setState(() {
+      _hasUserModifiedItems = true;
       _itemControllers.add(_OrderItemControllers());
     });
   }
@@ -121,6 +178,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
       return;
     }
     setState(() {
+      _hasUserModifiedItems = true;
       final removed = _itemControllers.removeAt(index);
       removed.dispose();
     });
@@ -134,9 +192,6 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
       ),
     );
   }
-
-  SubmitFoodOrderUseCase get _submitOrderUseCase => widget.submitOrderUseCase ??
-    SubmitFoodOrderUseCase(FoodRepositoryImpl(FoodRemoteDataSource()));
 
   Future<void> _openMenu() async {
     final menuUrl = widget.restaurant?.menu.trim() ?? '';
@@ -212,12 +267,20 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
       Navigator.of(context).pop(savedOrder);
     } on OrderAlreadyCompletedException {
       if (!mounted) return;
+      setState(() {
+        _currentFoodStatus = TaskStatus.completed;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
             'Die Bestellung wurde bereits abgeschlossen. Änderungen sind nicht mehr möglich.',
           ),
         ),
+      );
+    } on OrderPhaseNotOpenException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
       );
     } on InvalidFoodOrderException catch (e) {
       if (!mounted) return;
@@ -280,7 +343,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  widget.foodStatus == 'completed'
+                                  _currentFoodStatus == TaskStatus.completed
                                       ? 'Die Bestellung wurde vom Host bereits abgeschlossen. Änderungen sind nicht mehr möglich.'
                                       : 'Der Host hat noch kein Restaurant freigegeben.',
                                   style: textTheme.bodyMedium?.copyWith(
@@ -356,7 +419,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
                       noteController: controllers.note,
                       enabled: _isOrderEditable && !_isSaving,
                       onRemove: () => _removeItem(index),
-                      onChanged: () => setState(() {}),
+                      onChanged: () => setState(() => _hasUserModifiedItems = true),
                     );
                   }),
 

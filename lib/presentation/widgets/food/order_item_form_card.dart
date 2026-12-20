@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../domain/usecases/food_submit_order.dart';
 import '../../../themes/colors.dart';
 
 class OrderItemFormCard extends StatelessWidget {
@@ -20,25 +21,6 @@ class OrderItemFormCard extends StatelessWidget {
     required this.onChanged,
     this.enabled = true,
   });
-
-  String? _validateDish(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Bitte Gericht oder Artikelnummer eingeben.';
-    }
-    return null;
-  }
-
-  String? _validatePrice(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Bitte Preis eingeben.';
-    }
-    final normalized = value.trim().replaceAll(',', '.');
-    final parsed = double.tryParse(normalized);
-    if (parsed == null || parsed < 0) {
-      return 'Bitte gültigen Preis eingeben (z. B. 11,50).';
-    }
-    return null;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +61,7 @@ class OrderItemFormCard extends StatelessWidget {
                 hintText: 'z. B. Nr. 42 Pizza Diavolo',
                 border: OutlineInputBorder(),
               ),
-              validator: _validateDish,
+              validator: SubmitFoodOrderUseCase.validateDish,
               onChanged: (_) => onChanged(),
             ),
             const SizedBox(height: 12),
@@ -93,7 +75,7 @@ class OrderItemFormCard extends StatelessWidget {
                 hintText: 'z. B. 11,50',
                 border: OutlineInputBorder(),
               ),
-              validator: _validatePrice,
+              validator: SubmitFoodOrderUseCase.validatePriceInput,
               onChanged: (_) => onChanged(),
             ),
             const SizedBox(height: 12),

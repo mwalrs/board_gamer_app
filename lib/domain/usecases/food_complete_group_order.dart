@@ -1,3 +1,4 @@
+import '../entities/task_status.dart';
 import '../exceptions/food_exceptions.dart';
 import '../repositories/food_repository.dart';
 
@@ -11,10 +12,10 @@ class CompleteGroupOrderUseCase {
   /// Beendet den Bestellprozess in der App durch Statuswechsel auf 'completed'.
   Future<void> execute({required String eventId}) async {
     final currentStatus = await _repository.getFoodStatus(eventId);
-    if (currentStatus == 'completed') {
+    if (currentStatus == TaskStatus.completed) {
       throw const OrderAlreadyCompletedException();
     }
-    if (currentStatus != 'in_progress') {
+    if (currentStatus != TaskStatus.inProgress) {
       throw const OrderPhaseNotOpenException(
         'Bitte lege zuerst ein Restaurant fest, bevor die Sammelbestellung abgeschlossen wird.',
       );

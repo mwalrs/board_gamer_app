@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:board_gamer_app/domain/entities/food_order.dart';
 import 'package:board_gamer_app/domain/entities/food_order_item.dart';
 import 'package:board_gamer_app/domain/entities/restaurant.dart';
+import 'package:board_gamer_app/domain/entities/task_status.dart';
 import 'package:board_gamer_app/presentation/screens/food_group_order_screen.dart';
 import 'package:board_gamer_app/presentation/screens/food_overview_screen.dart';
 import 'package:board_gamer_app/presentation/widgets/food/group_order_total_card.dart';
@@ -149,7 +150,7 @@ void main() {
               eventId: 'event_1',
               hostName: 'Nutzer1',
               eventDateTime: DateTime(2026, 12, 20, 19, 0),
-              foodStatus: 'completed',
+              foodStatus: TaskStatus.completed,
               restaurant: testRestaurant,
               orders: sampleOrders,
               isCurrentUserHost: false,
@@ -179,7 +180,7 @@ void main() {
               eventDateTime: DateTime(2026, 12, 20, 19, 0),
               now: DateTime(2026, 12, 20, 18, 0),
               hostName: 'Nutzer1',
-              foodStatus: 'completed',
+              foodStatus: TaskStatus.completed,
               initialRestaurant: testRestaurant,
               groupOrders: sampleOrders,
               isCurrentUserHost: false,
@@ -214,7 +215,7 @@ void main() {
               hostName: 'Nutzer1',
               eventDateTime: eventTime,
               now: DateTime(2026, 12, 20, 18, 0),
-              foodStatus: 'in_progress',
+              foodStatus: TaskStatus.inProgress,
               restaurant: testRestaurant,
               orders: sampleOrders,
               isCurrentUserHost: true,

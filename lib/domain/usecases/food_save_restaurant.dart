@@ -1,4 +1,5 @@
 import '../entities/restaurant.dart';
+import '../entities/task_status.dart';
 import '../exceptions/food_exceptions.dart';
 import '../repositories/food_repository.dart';
 
@@ -47,12 +48,12 @@ class SaveSelectedRestaurantUseCase {
   bool isValidMenuUrl(String url) => validateMenuUrl(url) == null;
 
   /// Fetches the current foodStatus for an event from the repository
-  Future<String> getCurrentFoodStatus(String eventId) {
+  Future<TaskStatus> getCurrentFoodStatus(String eventId) {
     return _repository.getFoodStatus(eventId);
   }
 
   /// Watches the current foodStatus for an event in realtime
-  Stream<String> watchFoodStatus(String eventId) {
+  Stream<TaskStatus> watchFoodStatus(String eventId) {
     return _repository.watchFoodStatus(eventId);
   }
 
@@ -63,11 +64,11 @@ class SaveSelectedRestaurantUseCase {
 
   /// Determines the target status when saving the restaurant:
   /// Changes from ‘pending’ to ‘in_progress’
-  String resolveNextFoodStatus(String currentFoodStatus) {
-    if (currentFoodStatus == 'completed') {
+  TaskStatus resolveNextFoodStatus(TaskStatus currentFoodStatus) {
+    if (currentFoodStatus == TaskStatus.completed) {
       throw const OrderAlreadyCompletedException();
     }
-    return 'in_progress';
+    return TaskStatus.inProgress;
   }
 
   /// Validates name & menu URL, checks current foodStatus from the database,

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../domain/entities/task_status.dart';
 import '../../../domain/usecases/food_check_voting_deadline.dart';
 
 class FoodActionNotificationBanner extends StatelessWidget {
   final DateTime eventDateTime;
-  final String foodStatus;
+  final TaskStatus foodStatus;
   final bool isCurrentUserHost;
   final bool hasCurrentUserVoted;
   final VoidCallback? onOpenVoting;

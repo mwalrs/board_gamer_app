@@ -3,6 +3,7 @@ import '../../data/datasources/food_remote_data_source.dart';
 import '../../data/repositories/food_repository_impl.dart';
 import '../../domain/entities/food_order.dart';
 import '../../domain/entities/restaurant.dart';
+import '../../domain/entities/task_status.dart';
 import '../../domain/usecases/food_complete_group_order.dart';
 import '../../themes/text_theme.dart';
 import '../widgets/food/group_order_overview_section.dart';
@@ -12,7 +13,7 @@ class FoodGroupOrderScreen extends StatefulWidget {
   final String eventId;
   final String hostName;
   final DateTime eventDateTime;
-  final String foodStatus;
+  final TaskStatus foodStatus;
   final Restaurant? restaurant;
   final List<FoodOrder> orders;
   final bool isCurrentUserHost;
@@ -26,7 +27,7 @@ class FoodGroupOrderScreen extends StatefulWidget {
     required this.eventId,
     required this.hostName,
     required this.eventDateTime,
-    this.foodStatus = 'in_progress',
+    this.foodStatus = TaskStatus.inProgress,
     this.restaurant,
     this.orders = const [],
     this.isCurrentUserHost = true,
@@ -41,7 +42,7 @@ class FoodGroupOrderScreen extends StatefulWidget {
 }
 
 class _FoodGroupOrderScreenState extends State<FoodGroupOrderScreen> {
-  late String _currentFoodStatus;
+  late TaskStatus _currentFoodStatus;
   bool _isCompleting = false;
 
   CompleteGroupOrderUseCase get _completeUseCase =>
@@ -63,7 +64,7 @@ class _FoodGroupOrderScreenState extends State<FoodGroupOrderScreen> {
       widget.isCurrentUserHost && _isEveningNotExpired;
 
   Future<bool> _handleCompleteOrderBeforePortal() async {
-    if (_currentFoodStatus == 'completed') {
+    if (_currentFoodStatus == TaskStatus.completed) {
       return true;
     }
 
@@ -78,13 +79,13 @@ class _FoodGroupOrderScreenState extends State<FoodGroupOrderScreen> {
 
       if (!mounted) return false;
       setState(() {
-        _currentFoodStatus = 'completed';
+        _currentFoodStatus = TaskStatus.completed;
       });
       return true;
     } on OrderAlreadyCompletedException {
       if (!mounted) return false;
       setState(() {
-        _currentFoodStatus = 'completed';
+        _currentFoodStatus = TaskStatus.completed;
       });
       return true;
     } on OrderPhaseNotOpenException catch (e) {

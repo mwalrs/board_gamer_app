@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:board_gamer_app/domain/entities/task_status.dart';
 import 'package:board_gamer_app/domain/usecases/food_check_voting_deadline.dart';
 
 void main() {
@@ -57,7 +58,7 @@ void main() {
       // ACT
       final notifyHost = useCase.shouldNotifyHostToSelectRestaurant(
         eventDateTime: eventTime,
-        foodStatus: 'pending',
+        foodStatus: TaskStatus.pending,
         isCurrentUserHost: true,
         now: now,
       );

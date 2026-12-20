@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../domain/entities/food_order.dart';
 import '../../../domain/entities/restaurant.dart';
+import '../../../domain/entities/task_status.dart';
 import '../../../themes/text_theme.dart';
 import 'group_order_total_card.dart';
 import 'multi_item_order_card.dart';
@@ -10,7 +11,7 @@ import 'order_submitted_notice_card.dart';
 class GroupOrderOverviewSection extends StatelessWidget {
   final List<FoodOrder> orders;
   final String hostName;
-  final String foodStatus;
+  final TaskStatus foodStatus;
   final Restaurant? restaurant;
   final DateTime eventDateTime;
   final bool isCurrentUserHost;
@@ -31,7 +32,7 @@ class GroupOrderOverviewSection extends StatelessWidget {
     this.onOpenPortalUrl,
   });
 
-  bool get _isOrderSubmitted => foodStatus == 'completed';
+  bool get _isOrderSubmitted => foodStatus == TaskStatus.completed;
 
   bool get _isEveningNotExpired {
     final currentTime = now ?? DateTime.now();
