@@ -6,6 +6,7 @@ class GameSelectionList extends StatelessWidget {
   final List<GameProposal> games;
   final String? selectedGameId;
   final bool enabled;
+  final String? currentUserId;
   final ValueChanged<String?> onChanged;
 
   const GameSelectionList({
@@ -14,6 +15,7 @@ class GameSelectionList extends StatelessWidget {
     required this.selectedGameId,
     required this.onChanged,
     this.enabled = true,
+    this.currentUserId,
   });
 
   @override
@@ -26,7 +28,7 @@ class GameSelectionList extends StatelessWidget {
             child: _GameOptionCard(
               name: game.name,
               isSelected: game.id == selectedGameId,
-              enabled: enabled,
+              enabled: enabled && game.suggestedBy != currentUserId, // eigene Vorschlaege sind nich waehlbar
               onTap: () => onChanged(game.id),
             ),
           ),
@@ -50,40 +52,43 @@ class _GameOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(18.0),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? BoardGameColors.accent100
-              : BoardGameColors.formColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
+    return Opacity(
+      opacity: enabled ? 1.0 : 0.5, // icht waehlbare Karten abblenden
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(18.0),
+          decoration: BoxDecoration(
             color: isSelected
-                ? BoardGameColors.accent500
-                : BoardGameColors.divider,
-            width: 2,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-            ),
-            Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
+                ? BoardGameColors.accent100
+                : BoardGameColors.formColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
               color: isSelected
                   ? BoardGameColors.accent500
-                  : BoardGameColors.muted,
+                  : BoardGameColors.divider,
+              width: 2,
             ),
-          ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
+              Icon(
+                isSelected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                color: isSelected
+                    ? BoardGameColors.accent500
+                    : BoardGameColors.muted,
+              ),
+            ],
+          ),
         ),
       ),
     );
