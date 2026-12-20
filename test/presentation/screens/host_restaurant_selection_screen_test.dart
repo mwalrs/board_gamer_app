@@ -54,7 +54,7 @@ void main() {
 
       // ASSERT
       expect(find.byType(VotingResultProgressCard), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsNWidgets(Cuisine.values.length));
+      expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
       expect(find.textContaining('Stimmengleichstand'), findsOneWidget);
       expect(find.text('Italienisch (Favorit)'), findsOneWidget);
       expect(find.text('Burger & Pommes (Favorit)'), findsOneWidget);
@@ -167,6 +167,58 @@ void main() {
       expect(updatedName, 'Osteria Milano');
       expect(updatedUrl, 'https://osteria-milano.de');
       expect(find.text('Restaurant „Osteria Milano“ wurde aktualisiert.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'normalizes URL without scheme on save and rejects invalid URLs',
+        (WidgetTester tester) async {
+      String? savedUrl;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.theme(),
+          home: HostRestaurantSelectionScreen(
+            eventId: 'event_1',
+            votingResult: createSampleResult(),
+            onSaveRestaurant: (name, url) async {
+              savedUrl = url;
+            },
+          ),
+        ),
+      );
+
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pump();
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Name des Restaurants'),
+        'Lieferando Test',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Link zur Speisekarte / Bestellseite'),
+        'ungueltige-url',
+      );
+
+      final saveButton = find.widgetWithText(ElevatedButton, 'Restaurant speichern');
+      await tester.tap(saveButton);
+      await tester.pump();
+
+      expect(
+        find.text('Bitte gib eine gültige URL ein (z. B. https://... oder www.beispiel.de).'),
+        findsOneWidget,
+      );
+      expect(savedUrl, isNull);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Link zur Speisekarte / Bestellseite'),
+        'www.lieferando.de',
+      );
+
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      expect(savedUrl, 'https://www.lieferando.de');
     },
   );
 }
