@@ -14,6 +14,13 @@ class GameVotingUsecases {
     );
   }
 
+  // Gibt Spiele mit meisten Stimmen zurueck.
+  List<GameProposal> getWinners(List<GameProposal> proposals) {
+    if (proposals.isEmpty) return[]; //exit wenn Liste leer sonst crash bei .reduce ->
+    final maxVotes = proposals.map((p) => p.voterIds.length).reduce((a, b) => a > b ? a : b);
+    //Spiele ohne maxVotes aussortieren, Rest in Liste aufnehmen
+    return proposals.where((p) => p.voterIds.length == maxVotes).toList();
+  }
   Future<void> vote({
     required String eventId,
     required String userId,
