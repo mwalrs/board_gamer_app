@@ -36,6 +36,11 @@ class FakeGameProposalRepository implements GameProposalRepository {
       String proposalId, {
         required String userId,
       }) async {}
+
+  Future<void> setSelectedGame(
+      String eventId, {
+        required String gameName,
+  }) async {}
 }
 
 void main() {

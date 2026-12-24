@@ -17,4 +17,7 @@ abstract class GameProposalRepository {
       String proposalId, {
         required String userId,
   });
+  //Game speichern und Status setzen
+  Future<void> setSelectedGame(String eventId, {required String gameName});
+
 }

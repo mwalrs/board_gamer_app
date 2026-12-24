@@ -50,4 +50,33 @@ class GameVotingUsecases {
     //Stimme speichern
     await repository.addVote(eventId, proposalId, userId: userId);
   }
+
+  // Gastgeber legt Spiel fest
+  Future<void> setSelectedGame({
+    required String eventId,
+    required String hostId,    // richtiges Attribut?
+    required String userId,
+    required String gameName,
+  }) async {
+    //nur Gastgeber kann entscheiden
+    if (userId != hostId) {
+      throw const GameProposalException('Nur der Gastgeber darf das Spiel festlegen!');
+    }
+
+    final proposals = await repository.getProposals(eventId);
+    final winners = getWinners(proposals);
+
+    //Nur bei Gleichstand (min 2 Spiele)
+    if (winners.length < 2) {
+      throw const GameProposalException('Es gibt keinen Gleichstand!');
+    }
+
+    //nur eines der gleichauf liegenden Spiele
+    final isTied = winners.any((p) => p.name == gameName);
+    if (!isTied) {
+      throw const GameProposalException("Spiel liegt nicht gleichauf!");
+    }
+
+    await repository.setSelectedGame(eventId, gameName: gameName);
+  }
 }

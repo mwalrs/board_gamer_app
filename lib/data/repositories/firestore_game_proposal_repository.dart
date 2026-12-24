@@ -50,4 +50,14 @@ class FirestoreGameProposalRepository implements GameProposalRepository {
       'voterIds': FieldValue.arrayUnion([userId]),
     });
   }
-}
+
+    @override
+    Future<void> setSelectedGame(
+      String eventId, {
+        required String gameName,
+    }) async {
+      await firestore.collection('events').doc(eventId).set({
+        'selectedGame': gameName, 'selectedGameVoting': 'completed',
+      }, SetOptions(merge: true));
+    }
+  }
